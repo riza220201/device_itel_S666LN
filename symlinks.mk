@@ -695,3 +695,11 @@ $(eval $(call s666ln-symlink,lib64/pblcs5kjn1_mipi_raw_tuning.so,mt6789/pblcs5kj
 $(eval $(call s666ln-symlink,lib64/s5kjn1_mipi_raw_IdxMgr.so,mt6789/s5kjn1_mipi_raw_IdxMgr.so))
 $(eval $(call s666ln-symlink,lib64/s5kjn1_mipi_raw_tuning.so,mt6789/s5kjn1_mipi_raw_tuning.so))
 $(eval $(call s666ln-symlink,lib64/mtkcam/libmtkcam_streaminfo_plugin-p1stt.so,mt6789/libmtkcam_streaminfo_plugin-p1stt.so))
+
+# seventeen: HOT 60 Pro+ / A175F files kept once in mt6789/, linked beside it as in both dumps
+$(eval $(call s666ln-symlink,lib/hw/mapper.mediatek.so,mt6789/mapper.mediatek.so))
+$(eval $(call s666ln-symlink,lib64/hw/android.hardware.graphics.allocator-V2-mediatek.so,mt6789/android.hardware.graphics.allocator-V2-mediatek.so))
+$(eval $(call s666ln-symlink,lib64/hw/mapper.mediatek.so,mt6789/mapper.mediatek.so))
+$(eval $(call s666ln-symlink,lib64/libvcodec_utility_v3a.so,mt6789/libvcodec_utility_v3a.so))
+$(eval $(call s666ln-symlink,lib64/libvcodecdrv_v3a.so,mt6789/libvcodecdrv_v3a.so))
+$(eval $(call s666ln-symlink,lib64/libvpudv3a_vcodec.so,mt6789/libvpudv3a_vcodec.so))

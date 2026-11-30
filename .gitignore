@@ -17,3 +17,4 @@ tools/egl-probe/ahbprobe
 # Markdown: only the root README is published; every other .md stays local.
 *.md
 !/README.md
+__pycache__/

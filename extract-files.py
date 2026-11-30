@@ -797,6 +797,108 @@ def per_file(fixups: blob_fixups_user_type, extra) -> blob_fixups_user_type:
 
 blob_fixups = per_file(blob_fixups, ROUTE_L_FIXUPS)
 
+
+# ---- seventeen (6.12): HOT 60 Pro+ / A175F files, and the RS4 files the rig patched ----
+# proprietary-files-hot60.txt says what and why. Its destinations used to hold RS4 blobs
+# whose fixups (the A12 codec2 -stock repoint, -v31 libs, composer resources, shims) were
+# written for THOSE binaries: unhooked here, or they would silently patch HOT 60's.
+# The RS4 files the hot60gfx rig ran patched are fixups below; where the rig's bytes are
+# reproducible, the result must hash exactly to the file every 6.12 feature was verified on.
+HOT60_LIST = 'proprietary-files-hot60.txt'
+
+
+def list_destinations(name: str, sections: tuple[str, ...]) -> set:
+    """Destinations listed under the sections whose header starts with one of `sections`
+    (a section = a comment line after a blank line, as extract-utils splits them)."""
+    out, take, prev_blank = set(), False, True
+    with open(path.join(path.dirname(path.abspath(__file__)), name)) as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith('#') and prev_blank:
+                take = line.lstrip('# ').startswith(sections)
+            elif line and not line.startswith('#') and take:
+                spec = line.split('|')[0].lstrip('-').split(';')[0]
+                src, _, dst = spec.partition(':')
+                out.add(dst or src)
+            prev_blank = not line
+    return out
+
+
+# Only the files that REPLACE RS4 ones; the stock / r54p1 32-bit halves kept in the same
+# list file for module pairing keep their fixups.
+HOT60_DSTS = list_destinations(HOT60_LIST, ('HOT 60', 'A175F'))
+blob_fixups = {f: fx for f, fx in blob_fixups.items() if f not in HOT60_DSTS}
+
+
+def renamed(*pairs: tuple[bytes, bytes], digest: str | None = None) -> blob_fixup:
+    """Same-length in-place renames of NUL-terminated strings (sonames, NEEDED)."""
+    fixup = blob_fixup()
+    for old, new in pairs:
+        fixup = fixup.call(rename_import(old + b'\0', new + b'\0'), need_tmp_dir=False)
+    if digest:
+        fixup = fixup.call(sha256_is(digest), need_tmp_dir=False)
+    return fixup
+
+
+# The RS4 camera HAL keeps stock's DpIspStream ABI (libdpfw_rs4cam = stock libdpframework,
+# proprietary-files.txt); HOT 60's libdpframework takes the plain name for the composer
+# and Codec2. These follow the route-L fixups above, which per_file already merged.
+CAM_RS4_DPFW = (
+    ('vendor/lib64/mt6789/libcam.feature_utils.so', '188ae4a3d2e48f093299b5d4cb4985409f82a6c91f5784a2171bd5412ab61fe6'),
+    ('vendor/lib64/mt6789/libcam.iopipe.so', '3aaf5ad98c0e6e19fffc45e1168af8b5a0fbfcdd55778c4b7230766dc54ca8c3'),
+    ('vendor/lib64/mt6789/libdip_postproc.so', '0ee516c47a22b3949aff0dfbcdc7ebbd4e564f14b94a72513f2a7b4e3b0d2d54'),
+    ('vendor/lib64/mt6789/libfeature.face.so', '1fbee838e6bc178a5b9653f478bc7d03913742f78344f28db5c4d9b7da2101d7'),
+    ('vendor/lib64/mt6789/libfeature.vsdof.hal.so', 'eac9a4b2ae3a13a0c1695e151dcd98f179d28c1887a2ba6c490e63134a1c0aec'),
+    ('vendor/lib64/mt6789/libimageio_plat_drv.so', '9f61abd1e47c342901282b4371cd7154be6687fed731904bbca79e6d330a2bf0'),
+    ('vendor/lib64/mt6789/libmtkcam.featurepipe.capture.so', '95e24a12cc6753913b6004f6047ac76872546c44eecb7b8f5f1f6a9178716bd1'),
+    ('vendor/lib64/mt6789/libmtkcam.featurepipe.depthmap.so', '5ed4881758f87b9102381db68a2034e48280592c6a30fa83a7243409a035e066'),
+    ('vendor/lib64/mt6789/libmtkcam.featurepipe.streaming.so', '38afd3ad6e1f9ab4def3f71dabe42494e11c1a7cc494ee920c19af16f5a440bb'),
+    ('vendor/lib64/mt6789/libmtkcam.featurepipe.vsdof_util.so', '8080ecefc897e5ba06fece0eaf68f18178b10cd6596e3a60e7d4a97805bc49c5'),
+    ('vendor/lib64/mt6789/libmtkcam_3rdparty.mtk.so', 'f2e4c1dd3ecb1317b27ca9782dbb5926ab47386cd6c5aefe47b336f95a598699'),
+    ('vendor/lib64/mt6789/libmtkcam_3rdparty.so', '31b577e4fc3edf03dd335e9bf84e95adfaaff99576205fc3fe4ef6d562c9cf06'),
+    ('vendor/lib64/mt6789/libmtkcam_fdvt.so', '2dc9ed8fc07748b2e35421beb10a3eb90c4d72157b708750567fa3dd56ea95a9'),
+    ('vendor/lib64/mt6789/libmtkcam_hwnode.so', '8fb0add2e79339aec396d03ca46d412c805786f316d5ef0dbc11de1a796632e9'),
+    ('vendor/lib64/mt6789/libmtkcam_mfb.so', 'fafb8bc6fe13b94e47aef81a528ef3e91689b19db78f8a1cc073eb4e26e6a4d7'),
+    ('vendor/lib64/mt6789/libmtkcam_pipelinemodel_isp.so', 'a407e7aedc679b856369fb88c090abf0ced38b9971f8b84c586131ddd31dd624'),
+)
+SEVENTEEN_FIXUPS = [
+    *[(f, renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'), digest=d)) for f, d in CAM_RS4_DPFW],
+    ('vendor/lib64/libdpfw_rs4cam.so',
+     renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'), (b'libaiselector.so', b'libaisel_rs4c.so'),
+             digest='56b820451ad86c7126c41a695f763da3903a347c56ee5a9aea9dbc63abc05475')),
+    ('vendor/lib64/libaisel_rs4c.so',
+     renamed((b'libaiselector.so', b'libaisel_rs4c.so'),
+             digest='b78c696ae930ecd6ca4b30652198c71fa968a4652972a108b914b7237b85a76a')),
+    # HOT 60's camera gralloc utils speak the AIDL allocator; the 6.12 vendor carries
+    # graphics.common V6, not V5 (same length: the rig used patchelf, same NEEDED list).
+    ('vendor/lib64/mt6789/libmtkcam_grallocutils.so',
+     renamed((b'android.hardware.graphics.common-V5-ndk.so', b'android.hardware.graphics.common-V6-ndk.so'),
+             digest='0fc435bf27741f6b68f52bd8e0214daa6baf893b88d4660f527979d7a7993f34')),
+    # thermal_core refuses to start unless uname -r begins "5.10": b.eq -> b past the check.
+    ('vendor/bin/thermal_core', blob_fixup()
+     .call(patch_bytes(0x9d48, bytes.fromhex('60020054'), bytes.fromhex('13000014')), need_tmp_dir=False)
+     .call(sha256_is('289ab0bdb6bde851711285685f44be02278b4cdfa6a260ff14468611d8d146ad'), need_tmp_dir=False)),
+    # 6.12 hf_manager.ko checks each ioctl's own size (common 8, info 44, cust 68); the
+    # 5.10-generation library encodes every one as 68 bytes and gets -EINVAL, so the multihal
+    # finds no sensors. The 13 movk size fields of ioctls 1-6/8 rewritten (payloads identical).
+    ('vendor/lib64/libhfmanager.so', blob_fixup()
+     .call(patch_bytes(0x3178, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x31d8, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x3304, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x3408, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x343c, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x464c, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes(0x465c, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes(0x4670, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes(0x4680, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes(0x4708, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x473c, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x4a18, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(patch_bytes(0x4b10, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(sha256_is('9573819d6349754795bea07293b0aa41abbb05d4ec7739ab1bd203419282f11f'), need_tmp_dir=False)),
+]
+blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
+
 module = ExtractUtilsModule(
     'S666LN',
     'itel',
@@ -806,10 +908,11 @@ module = ExtractUtilsModule(
 )
 R54P1_LIST = 'proprietary-files-r54p1.txt'
 module.add_proprietary_file(R54P1_LIST)
+module.add_proprietary_file(HOT60_LIST)
 
 
-def r54p1_pins_hold() -> bool:
-    """Every r54p1 file in the vendor tree must equal its pin.
+def pins_hold(list_name: str) -> bool:
+    """Every file of a pinned list (r54p1, hot60) in the vendor tree must equal its pin.
 
     extract-utils only warns when a pinned file is missing from the backup and
     the source's copy hashes differently -- and it then skips the fixups and
@@ -818,7 +921,7 @@ def r54p1_pins_hold() -> bool:
     (ExtractUtils.run() also returns normally after "Some files failed").
     """
     ok, n = True, 0
-    with open(path.join(module.device_path, R54P1_LIST)) as f:
+    with open(path.join(module.device_path, list_name)) as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith('#'):
@@ -827,20 +930,21 @@ def r54p1_pins_hold() -> bool:
             dst = spec.lstrip('-').split(';')[0].split(':')[-1]
             n += 1
             if not pins:
-                print(f'r54p1 gate: {dst} is not pinned')
+                print(f'{list_name} gate: {dst} is not pinned')
                 ok = False
                 continue
             p = path.join(module.vendor_path, 'proprietary', dst)
             got = file_path_sha1(p) if path.isfile(p) else 'missing'
             if got != pins[-1]:
-                print(f'r54p1 gate: {dst} is {got}, pin {pins[-1]}')
+                print(f'{list_name} gate: {dst} is {got}, pin {pins[-1]}')
                 ok = False
-    print(f'r54p1 gate: {n} files, {"all match their pins" if ok else "FAILED"}')
+    print(f'{list_name} gate: {n} files, {"all match their pins" if ok else "FAILED"}')
     return ok and n > 0
 
 
 if __name__ == '__main__':
     utils = ExtractUtils.device(module)
     utils.run()
-    if not r54p1_pins_hold():
+    ok = [pins_hold(n) for n in (R54P1_LIST, HOT60_LIST)]
+    if not all(ok):
         sys.exit(1)

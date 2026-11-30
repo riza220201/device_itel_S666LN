@@ -15,71 +15,31 @@ include $(LOCAL_PATH)/symlinks.mk
 # ---------------------------------------------------------------------------
 # KMI gate
 #
-# Only meaningful when the kernel is built from source. Every prebuilt vendor
-# module on this device is version-checked at load time, and the set includes
-# storage, display and the GPU — so a kernel whose symbol CRCs disagree does not
-# boot. Critically it also does not fail to BUILD, so without this the first
-# symptom is a bootloop on hardware.
-#
-# The CRCs come from the kernel CONFIG, not the source (see kmi-check.py), which
-# is exactly the kind of drift a ROM build can introduce silently.
-#
-# Variable names verified against vendor/lineage/build/tasks/kernel.mk on the
-# Android 13 branch: KERNEL_OUT is line 90, TARGET_PREBUILT_INT_KERNEL line 123.
+# Every prebuilt module in the kernel package is version-checked at load time
+# against the imported 6.12 kernel, and first-stage init loads vendor_boot
+# strictly: one refused module there is a boot loop. The build does not fail on
+# it by itself, so without this the first symptom is a bootloop on hardware.
+# kmi-gate.py checks every import of every module (vendor_boot against the
+# kernel; vendor_dlkm against the kernel plus vendor_boot's exports) and every
+# vermagic. BoardConfig.mk refuses a build without a complete import, so
+# KMI_SYMVERS is always the imported kernel's vmlinux.symvers.
 # ---------------------------------------------------------------------------
-ifneq ($(TARGET_KERNEL_SOURCE),)
+ifneq ($(KMI_SYMVERS),)
 ifneq ($(wildcard $(KMI_VENDOR_MODULES_DIR)),)
 
 S666LN_KMI_STAMP := $(PRODUCT_OUT)/kmi_verified.stamp
 
 # Capture the script path NOW, with ':='. LOCAL_PATH is recursively expanded and
 # every later makefile reassigns it, so a bare $(LOCAL_PATH) inside the recipe
-# below expands at RULE-EXECUTION time to whatever was included last (in practice
-# build/make/core) and the gate dies with
-#   python3: can't open file '.../build/make/core/kmi-check.py'
-# Prerequisites expand at parse time, so those were always correct; only the
-# recipe body was wrong, and the bug stayed invisible for exactly as long as the
-# gate was hooked to a target nothing ever built.
-S666LN_KMI_SCRIPT := $(LOCAL_PATH)/kmi-check.py
+# would expand at rule-execution time to whatever was included last.
+S666LN_KMI_SCRIPT := $(LOCAL_PATH)/kmi-gate.py
 
-# Which symvers to verify against. KMI_SYMVERS is set by BoardConfig.mk only when
-# a custom kernel has been imported; otherwise the kernel is the generic GKI
-# fallback, built from source by kernel.mk.
-#
-# 🔴 The source-build dependency must be spelled out HERE. A rule's prerequisites
-# expand when it is parsed, and kernel.mk (vendor/aicp/build/tasks) -- which
-# defines KERNEL_OUT and TARGET_PREBUILT_INT_KERNEL -- is parsed after this file,
-# so `$(TARGET_PREBUILT_INT_KERNEL)` as a prerequisite was EMPTY: the gate ran
-# before the kernel was compiled and failed on a missing symvers (2026-11-13). The
-# path below is kernel.mk's own (KERNEL_OUT := $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ,
-# TARGET_PREBUILT_INT_KERNEL := $(KERNEL_OUT)/arch/$(KERNEL_ARCH)/boot/$(BOARD_KERNEL_IMAGE_NAME)),
-# from variables that exist at this point; the recipe checks it still matches.
-#
-# vmlinux.symvers, not Module.symvers: modpost writes it at vmlinux link time,
-# whether or not a modules stage runs, and it is the same file the import supplies.
-ifneq ($(KMI_SYMVERS),)
-S666LN_KMI_SYMVERS := $(KMI_SYMVERS)
-S666LN_KMI_KERNEL_DEP := $(TARGET_PREBUILT_KERNEL)
-else
-S666LN_KMI_KERNEL_DEP := $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/arch/$(KERNEL_ARCH)/boot/$(BOARD_KERNEL_IMAGE_NAME)
-S666LN_KMI_SYMVERS := $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/vmlinux.symvers
-endif
-
-# BOTH module sets are checked. vendor_dlkm is 198 modules and vendor_boot is
-# 206, and a kernel that satisfies one is not automatically right for the other
-# -- they are separate .ko sets that happen to share a KMI. Checking only
-# vendor_dlkm, as this gate originally did, leaves 206 modules unverified.
-$(S666LN_KMI_STAMP): $(S666LN_KMI_KERNEL_DEP) $(S666LN_KMI_SCRIPT)
-	@echo "----- Verifying KMI against stock vendor modules -----"
-	$(hide) $(if $(KMI_SYMVERS),true,$(if $(filter $(S666LN_KMI_KERNEL_DEP),$(TARGET_PREBUILT_INT_KERNEL)),true,echo "KMI GATE: kernel.mk builds '$(TARGET_PREBUILT_INT_KERNEL)' but this gate waits on '$(S666LN_KMI_KERNEL_DEP)'" >&2; exit 1))
-	$(hide) python3 $(S666LN_KMI_SCRIPT) \
-	    $(S666LN_KMI_SYMVERS) \
-	    $(KMI_VENDOR_MODULES_DIR) \
-	    $(BOARD_KMI_MODULE_LAYOUT)
-	$(hide) $(if $(wildcard $(KMI_RAMDISK_MODULES_DIR)),python3 $(S666LN_KMI_SCRIPT) \
-	    $(S666LN_KMI_SYMVERS) \
-	    $(KMI_RAMDISK_MODULES_DIR) \
-	    $(BOARD_KMI_MODULE_LAYOUT))
+$(S666LN_KMI_STAMP): $(TARGET_PREBUILT_KERNEL) $(KMI_SYMVERS) $(S666LN_KMI_SCRIPT) \
+        $(wildcard $(KMI_VENDOR_MODULES_DIR)/*) $(wildcard $(KMI_RAMDISK_MODULES_DIR)/*)
+	@echo "----- Verifying KMI: kernel package modules vs the imported 6.12 kernel -----"
+	$(hide) python3 $(S666LN_KMI_SCRIPT) $(KMI_SYMVERS) $(KMI_RAMDISK_MODULES_DIR)
+	$(hide) python3 $(S666LN_KMI_SCRIPT) $(KMI_SYMVERS) $(KMI_VENDOR_MODULES_DIR) \
+	    --loaded $(KMI_RAMDISK_MODULES_DIR)
 	$(hide) mkdir -p $(dir $@) && touch $@
 
 # Hooking this to droidcore alone was useless: `mka bacon` never builds
@@ -130,9 +90,10 @@ droidcore: $(S666LN_KMI_STAMP)
 $(PRODUCT_OUT)/vendor_dlkm.img: $(S666LN_KMI_STAMP)
 
 else
-$(warning S666LN: KMI_VENDOR_MODULES_DIR unset or missing - KMI gate DISABLED.)
-$(warning         A config drift will produce a kernel that builds and does not boot.)
+$(error S666LN: KMI_VENDOR_MODULES_DIR ($(KMI_VENDOR_MODULES_DIR)) is missing: the KMI gate cannot run)
 endif
+else
+$(error S666LN: KMI_SYMVERS is unset: the KMI gate cannot run (BoardConfig.mk sets it from the kernel import))
 endif
 
 # ---------------------------------------------------------------------------
