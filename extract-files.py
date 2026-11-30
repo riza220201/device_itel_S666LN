@@ -894,6 +894,7 @@ HOT60_RENAMED = (
     'libcodec2_hidl@1.2',
     'libcodec2_soft_common',
     'libcodec2_vndk',
+    'libformatter',  # A17: a host-only rust_library of this name (system/software_defined_vehicle)
     'libgralloctypes',
     'libgrallocusage',
     'libtinyxml2',
