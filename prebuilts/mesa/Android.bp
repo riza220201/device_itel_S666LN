@@ -1,8 +1,10 @@
-// Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the stock Mali kbase driver -- the
-// lineage-23.2-mesa branch only. Built from the mesa-mobile tree (mm/main, FourFectVK November PanVK +
-// GLES on kbase) by its tools/build.sh, VARIANT=system, NDEBUG=true, one build per ABI; the commit, the
-// toolchain, the device libraries it linked against and every output's sha256 and DT_NEEDED are in
-// BUILDINFO-arm64.txt and BUILDINFO-arm.txt.
+// Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the Mali kbase driver. Branch seventeen:
+// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at 78ddb8e9 (upstream main + our kbase / v9 work,
+// Kraid off), with the AIMapper (stable-C IMapper 5) transport in u_gralloc, which the HOT 60 Pro+
+// 6.12 gralloc on this vendor needs. Built by mesa-mobile's tools/build.sh (VARIANT=system,
+// NDEBUG=true, OPT=1 ThinLTO, AOSP clang 21, -mcpu=cortex-a55), one build per ABI; commit, toolchain
+// and per-output sha256 / DT_NEEDED in BUILDINFO-arm64.txt and BUILDINFO-arm.txt. These are the
+// exact files every 6.12 feature was verified with (/data/vendor/mesa612 on the phone).
 //
 // Layout = what the Android loaders look for. EGL: /vendor/lib{,64}/egl/lib{EGL,GLESv1_CM,GLESv2}_mesa.so
 // (ro.hardware.egl=mesa); the gallium megadriver sits beside them, which the sphal namespace searches

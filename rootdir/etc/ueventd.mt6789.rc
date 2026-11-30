@@ -85,12 +85,12 @@
 /dev/teeperf              0666   system     system
 
 #v4l2 device
-/dev/video*      0660 camera system
+/dev/video*      0660 media system
 /dev/media*      0660 camera system
 /dev/v4l-subdev* 0660 camera system
 
 #v4l2 codec
-/dev/vcu    0660 camera system
+/dev/vcu    0660 media system
 
 #vdec-fmt
 /dev/vdec-fmt   0660 media system
@@ -208,3 +208,19 @@
 # SELinux even gets a say. Inert on a kernel without CONFIG_NTSYNC.
 # The matching label is sepolicy/vendor: ntsync_device + ntsync_app.te.
 /dev/ntsync               0666   root       root
+
+# seventeen (6.12 kernel): device nodes of modules that now load after init's early chown/chmod
+# ran (vendor_dlkm, and the camera set loaded by init.insmod.sh), with the owners and modes the
+# hot60gfx rig set and every 6.12 feature was verified with. v3avpud runs as media (/dev/vcu, video).
+/dev/mtk_mdp              0640   system     system
+/dev/mdp_sync             0640   system     system
+/dev/kd_camera_hw*        0660   system     camera
+/dev/seninf*              0660   system     camera
+/dev/camera-*             0660   system     camera
+/dev/MAIN*                0660   system     camera
+/dev/SUB*                 0660   system     camera
+/dev/CAM_CAL*             0660   system     camera
+/dev/flashlight           0660   system     camera
+/dev/tran_fp              0660   system     root
+/sys/devices/virtual/torch/torch           torch_level       0664 system camera
+/sys/devices/virtual/sub_torch/sub_torch   sub_torch_level   0664 system camera

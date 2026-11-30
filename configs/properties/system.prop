@@ -234,3 +234,9 @@ debug.mesa.android.prerotate=1
 # zygote does not preload the GL driver: the configuration every Mesa measurement
 # on this device was taken with (apps load the driver on first use instead).
 ro.zygote.disable_gl_preload=true
+
+# seventeen (6.12): HOT 60 Pro+'s Codec2 HAL is AIDL (android.hardware.media.c2 V1, VINTF fragment
+# manifest_media_c2_default.xml); the framework's Codec2 client picks the AIDL store only with this.
+media.c2.hal.selection=aidl
+# As the hot60gfx rig ran every 6.12 media test (HW decode, screenrecord): no Codec2 input surface.
+debug.stagefright.c2inputsurface=-1

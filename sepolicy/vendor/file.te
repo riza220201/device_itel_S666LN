@@ -77,3 +77,7 @@ type sysfs_sub_torch_file, fs_type, sysfs_type;
 # system_app.te for the grant. All three are needed — a grant against a type
 # nothing carries is silently dead.
 type sysfs_aichg_file, fs_type, sysfs_type;
+
+# seventeen (6.12): the FT8057S driver's double-tap-to-wake switch (/proc/gesture_function,
+# written by init.rs4-612.rc) and its state node
+type proc_tp_gesture, fs_type, proc_type;

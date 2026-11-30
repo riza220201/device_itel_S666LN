@@ -167,6 +167,19 @@ PRODUCT_PACKAGES += \
     libged_kpi \
     libged_sys
 
+# --- seventeen (6.12 kernel): pieces the hot60gfx rig carried ---------------------
+# fp_set_ic: tran_fp_v2's IC name before the Goodix HAL starts (fp_set_ic/, init.rs4-612.rc).
+PRODUCT_PACKAGES += \
+    fp_set_ic
+
+# Arm gralloc capability tables for HOT 60's AIDL allocator (it aborts without them: "Unable to
+# retrieve GPU capabilities"). gpu/dpu/cam.xml are the rig's: AFBC/AFRC off, the state every 6.12
+# feature was verified in; vpu.xml and dpu_aeu.xml are HOT 60's, from the vendor tree.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/gralloc/cam.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/cam.xml \
+    $(LOCAL_PATH)/configs/gralloc/dpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/dpu.xml \
+    $(LOCAL_PATH)/configs/gralloc/gpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/gpu.xml
+
 # --- Mesa GL + PanVK (lineage-23.2-mesa; see prebuilts/mesa/Android.bp) ------
 # Selected by ro.hardware.egl=mesa / ro.hardware.vulkan=panvk (vendor.prop); the
 # Mali blob stays installed beside it for OpenCL.
@@ -310,11 +323,6 @@ PRODUCT_PACKAGES += \
     libaudiofoundation.vendor \
     libavservices_minijail.vendor \
     libchrome.vendor \
-    libcodec2_hidl@1.0.vendor \
-    libcodec2_hidl@1.1.vendor \
-    libcodec2_hidl@1.2.vendor \
-    libcodec2_soft_common.vendor \
-    libcodec2_vndk.vendor \
     libcppbor_external.vendor \
     libdrm.vendor \
     libflatbuffers-cpp.vendor \

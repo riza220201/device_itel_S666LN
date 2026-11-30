@@ -45,3 +45,6 @@ allow init_insmod_sh kmsg_debug_device:chr_file { write ioctl getattr };
 dontaudit init_insmod_sh proc_cmdline:file r_file_perms;
 dontaudit init_insmod_sh kernel:process setsched;
 dontaudit init_insmod_sh self:capability sys_nice;
+
+# seventeen (6.12): waitchr / modprobe_if_chr test for /dev/mtk_mdp before loading camera_dip_isp6s
+allow init_insmod_sh mtk_mdp_device:chr_file getattr;

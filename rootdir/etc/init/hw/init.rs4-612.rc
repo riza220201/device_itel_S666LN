@@ -1,0 +1,33 @@
+# seventeen (6.12 kernel): the boot actions the hot60gfx rig ran from KSU post-fs-data.sh /
+# service.sh while every 6.12 feature was verified (2026-11-25..30), as init actions.
+# Imported by init.project.rc. Camera modules and their /dev/mtk_mdp ordering: init.insmod.mt6789.cfg.
+
+on post-fs-data
+    # HOT 60 Pro+'s PQ AIDL service (run under the RS4's pq@2.2 service entry) keeps its data here;
+    # without the PQ service HOT 60's composer never registers IComposer.
+    mkdir /data/vendor/disp_pq 0770 system system
+    # v3avpud registers the /dev/vcu IPI handlers before class hal starts the Codec2 HAL, which
+    # queries formats and frame sizes once at start.
+    start v3avpud
+
+# Double-tap-to-wake: the FT8057S driver starts with gestures off. On by default; setprop
+# persist.vendor.rs4.dt2w 0 turns it off (no Settings toggle on this build yet).
+on boot
+    write /proc/gesture_function cc1
+
+on property:persist.vendor.rs4.dt2w=0
+    write /proc/gesture_function cc2
+
+on property:persist.vendor.rs4.dt2w=1
+    write /proc/gesture_function cc1
+
+# tran_fp_v2 (6.12) needs the IC name over its 18-byte ioctl before the Goodix HAL reads
+# vendor_name (fp_set_ic.c); the driver is a vendor_dlkm module, loaded by init.insmod.sh.
+service vendor.fp_set_ic /vendor/bin/fp_set_ic
+    user system
+    group system
+    disabled
+    oneshot
+
+on property:vendor.all.modules.ready=1
+    exec_start vendor.fp_set_ic

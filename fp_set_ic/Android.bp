@@ -1,0 +1,8 @@
+// fp_set_ic: sets the fingerprint IC name in the 6.12 tran_fp_v2 driver (fp_set_ic.c says why).
+// Started by rootdir/etc/init/hw/init.rs4-612.rc once vendor_dlkm's modules are loaded.
+cc_binary {
+    name: "fp_set_ic",
+    vendor: true,
+    srcs: ["fp_set_ic.c"],
+    cflags: ["-Wall", "-Werror"],
+}

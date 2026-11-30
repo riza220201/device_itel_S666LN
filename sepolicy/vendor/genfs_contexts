@@ -191,3 +191,7 @@ genfscon sysfs /kernel/gpu/gpu_governor           u:object_r:sysfs_gpu:s0
 genfscon sysfs /kernel/gpu/gpu_max_clock          u:object_r:sysfs_gpu:s0
 genfscon sysfs /kernel/gpu/gpu_min_clock          u:object_r:sysfs_gpu:s0
 genfscon sysfs /kernel/gpu/gpu_model              u:object_r:sysfs_gpu:s0
+
+# seventeen (6.12): FT8057S gesture nodes (focaltech_gesture.c)
+genfscon proc /gesture_function u:object_r:proc_tp_gesture:s0
+genfscon proc /gesture_state u:object_r:proc_tp_gesture:s0

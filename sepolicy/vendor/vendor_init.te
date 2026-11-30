@@ -1,0 +1,2 @@
+# seventeen (6.12): init.rs4-612.rc writes the double-tap-to-wake switch
+allow vendor_init proc_tp_gesture:file w_file_perms;

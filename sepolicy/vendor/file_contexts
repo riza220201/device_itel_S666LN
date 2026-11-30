@@ -151,3 +151,49 @@
 # vendor_hal_file, which app processes cannot load. Mesa's EGL/GLES/gallium files sit
 # in /vendor/lib(64)?/egl, which AOSP's file_contexts labels same_process_hal_file.
 /vendor/lib(64)?/hw/vulkan\.panvk\.so                                           u:object_r:same_process_hal_file:s0
+
+# seventeen (6.12): the HOT 60 Pro+ / A175F gralloc, mapper and PQ closure is loaded into app
+# processes (the sphal namespace, through mapper.mediatek and Mesa): same_process_hal_file, as the
+# hot60gfx rig labelled it while every 6.12 feature was verified. (lib(64)? where only one ABI ships
+# is harmless.) The service binaries keep the RS4 paths and their existing exec labels.
+/vendor/lib(64)?/android\.frameworks\.sensorservice-V1-ndk\.so                   u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.common-V2-ndk\.so                            u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.common\.fmq-V1-ndk\.so                       u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.drm\.common-V1-ndk\.so                       u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.allocator-V2-ndk\.so               u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.allocator@3\.0\.so                 u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.common-V6-ndk\.so                  u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.common@1\.0\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.common@1\.1\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.common@1\.2\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.composer3-V4-ndk\.so               u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.mapper@2\.0\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.mapper@2\.1\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.mapper@3\.0\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.graphics\.mapper@4\.0\.so                    u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.sensors-V2-ndk\.so                           u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hardware\.sensors-V3-ndk\.so                           u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hidl\.memory\.token@1\.0\.so                           u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/android\.hidl\.memory@1\.0\.so                                  u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/hw/android\.hardware\.graphics\.allocator-V2-mediatek\.so       u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/hw/vendor\.mediatek\.hardware\.pq_aidl-impl\.so                 u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libaal_sec\.so                                                  u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libaegis_clientv\.so                                            u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libaisel_rs4c\.so                                               u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libdpfw_rs4cam\.so                                              u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libgralloctypes\.so                                             u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libgrallocusage\.so                                             u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libgz_uree\.so                                                  u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libpq_sec\.so                                                   u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libpqframework\.so                                              u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libpqparamparser\.so                                            u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libpqxmlflagparser\.so                                          u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libpqxmlparser\.so                                              u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libsilkybrightnesscore\.so                                      u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libtinyxml2\.so                                                 u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/vendor\.transsion\.hardware\.aegis-V1-ndk\.so                   u:object_r:same_process_hal_file:s0
+/vendor/etc/gralloc(/.*)?                                                         u:object_r:same_process_hal_file:s0
+
+# 6.12 tran_fp_v2's node (the Goodix HAL opens it since the /dev/goodix_fp rename, extract-files.py)
+/dev/tran_fp                                                                      u:object_r:fingerprint_device:s0
+/vendor/bin/fp_set_ic                                                             u:object_r:fp_set_ic_exec:s0

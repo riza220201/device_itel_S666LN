@@ -103,6 +103,42 @@ if [ -f $cfg_file ]; then
         done
         echo "init.insmod: settled after ${mp_pass} pass(es)"
         ;;
+      "modprobe1")
+        # One named module (with its modules.dep dependencies), for modules that
+        # must not be in modules.load (seventeen: the camera set, see the cfg).
+        if ! modprobe -d /vendor/lib/modules "${arg}" < /dev/null 2>/dev/null; then
+          echo "init.insmod: FAIL ${arg}"
+        fi
+        ;;
+      "waitchr")
+        # waitchr|<node> <seconds>: wait (bounded) for a character device that a
+        # driver creates after a deferred probe. sleep is toybox_vendor's.
+        set -- ${arg}
+        wc_n=0
+        wc_max=$(( ${2:-10} * 10 ))
+        while [ ! -c "$1" ] && [ ${wc_n} -lt ${wc_max} ]; do
+          /vendor/bin/toybox_vendor sleep 0.1
+          wc_n=$((wc_n + 1))
+        done
+        if [ -c "$1" ]; then
+          echo "init.insmod: $1 after ${wc_n}00 ms"
+        else
+          echo "init.insmod: $1 NOT there after ${2:-10} s"
+        fi
+        ;;
+      "modprobe_if_chr")
+        # modprobe_if_chr|<node> <module>: load only when <node> exists. 6.12
+        # camera_dip_isp6s registers a cmdq callback in init_module through MDP's
+        # cmdq_group_cb, which is NULL until mdp_drv_mt6789 has probed and created
+        # /dev/mtk_mdp: loaded earlier, the kernel panics.
+        set -- ${arg}
+        if [ -c "$1" ]; then
+          modprobe -d /vendor/lib/modules "$2" < /dev/null 2>/dev/null \
+            || echo "init.insmod: FAIL $2"
+        else
+          echo "init.insmod: SKIP $2 (no $1)"
+        fi
+        ;;
     esac
   done < $cfg_file
 fi

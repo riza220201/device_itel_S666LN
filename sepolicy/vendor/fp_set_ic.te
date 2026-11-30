@@ -1,0 +1,7 @@
+# fp_set_ic: sets the IC name in the 6.12 tran_fp_v2 driver with one ioctl on /dev/tran_fp,
+# before the Goodix HAL starts (device/itel/S666LN/fp_set_ic/fp_set_ic.c).
+type fp_set_ic, domain;
+type fp_set_ic_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(fp_set_ic)
+
+allow fp_set_ic fingerprint_device:chr_file rw_file_perms;
