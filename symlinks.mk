@@ -592,7 +592,6 @@ $(eval $(call s666ln-symlink,lib64/libimageio_plat_pipe.so,mt6789/libimageio_pla
 $(eval $(call s666ln-symlink,lib64/libitdfacebeauty.so,mt6789/libitdfacebeauty.so))
 $(eval $(call s666ln-symlink,lib64/liblpcnr.so,mt6789/liblpcnr.so))
 $(eval $(call s666ln-symlink,lib64/libmagicsky_64.so,mt6789/libmagicsky_64.so))
-$(eval $(call s666ln-symlink,lib64/libmnl.so,mt6789/libmnl.so))
 $(eval $(call s666ln-symlink,lib64/libmorpho_HDSR.so,mt6789/libmorpho_HDSR.so))
 $(eval $(call s666ln-symlink,lib64/libmorpho_video_stabilizer.so,mt6789/libmorpho_video_stabilizer.so))
 $(eval $(call s666ln-symlink,lib64/libmpbase.so,mt6789/libmpbase.so))

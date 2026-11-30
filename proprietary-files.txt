@@ -2159,7 +2159,7 @@ vendor/lib/egl/egl.cfg
 -vendor/lib64/mt6789/libitdfacebeauty.so
 -vendor/lib64/mt6789/liblpcnr.so
 -vendor/lib64/mt6789/libmagicsky_64.so
--vendor/lib64/mt6789/libmnl.so
+-vendor/lib64/mt6789/libmnl.so:vendor/lib64/libmnl-stock.so
 -vendor/lib64/mt6789/libmorpho_HDSR.so
 -vendor/lib64/mt6789/libmorpho_video_stabilizer.so
 -vendor/lib64/mt6789/libmpbase.so

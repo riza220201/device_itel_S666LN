@@ -721,7 +721,7 @@ ROUTE_L_FIXUPS = [
       'vendor/lib64/mt6789/lib3a.flash.so',
       'vendor/lib64/mt6789/lib3a.sensors.color.so',
       'vendor/lib64/mt6789/lib3a.sensors.flicker.so'), blob_fixup().add_needed('liblog.so')),
-    ('vendor/lib64/mt6789/libmnl.so', blob_fixup().add_needed('libcutils.so')),
+    ('vendor/lib64/libmnl-stock.so', blob_fixup().add_needed('libcutils.so')),
     ('vendor/lib64/mt6789/libmorpho_video_stabilizer.so', blob_fixup().add_needed('libutils.so')),
     ('vendor/lib64/mt6789/libsegmention.so',
      blob_fixup().add_needed('libtflite_native_gainference.so')),
@@ -861,6 +861,39 @@ CAM_RS4_DPFW = (
     ('vendor/lib64/mt6789/libmtkcam_mfb.so', 'fafb8bc6fe13b94e47aef81a528ef3e91689b19db78f8a1cc073eb4e26e6a4d7'),
     ('vendor/lib64/mt6789/libmtkcam_pipelinemodel_isp.so', 'a407e7aedc679b856369fb88c090abf0ced38b9971f8b84c586131ddd31dd624'),
 )
+CODEC2_HOT60_CONSUMERS = (
+    'vendor/bin/hw/android.hardware.media.c2@1.2-mediatek-64b',
+    'vendor/lib64/libcodec2_aidl.so',
+    'vendor/lib64/libcodec2_hal_common.so',
+    'vendor/lib64/libcodec2_hidl@1.0.so',
+    'vendor/lib64/libcodec2_hidl@1.0-stock.so',
+    'vendor/lib64/libcodec2_hidl@1.1.so',
+    'vendor/lib64/libcodec2_hidl@1.1-stock.so',
+    'vendor/lib64/libcodec2_hidl@1.2.so',
+    'vendor/lib64/libcodec2_hidl@1.2-stock.so',
+    'vendor/lib64/libcodec2_hidl_plugin.so',
+    'vendor/lib64/libcodec2_hidl_plugin-stock.so',
+    'vendor/lib64/libcodec2_mtk_c2store.so',
+    'vendor/lib64/libcodec2_mtk_vdec.so',
+    'vendor/lib64/libcodec2_mtk_venc.so',
+    'vendor/lib64/libcodec2_soft_common.so',
+    'vendor/lib64/libcodec2_soft_common-stock.so',
+    'vendor/lib64/libcodec2_soft_mtk_alacdec.so',
+    'vendor/lib64/libcodec2_soft_mtk_apedec.so',
+    'vendor/lib64/libcodec2_soft_mtk_imaadpcmdec.so',
+    'vendor/lib64/libcodec2_soft_mtk_mp3dec.so',
+    'vendor/lib64/libcodec2_soft_mtk_msadpcmdec.so',
+    'vendor/lib64/libcodec2_vpp_AIMEMC_plugin.so',
+    'vendor/lib64/libcodec2_vpp_AISR_plugin.so',
+    'vendor/lib64/libcodec2_vpp_fa_plugin.so',
+    'vendor/lib64/libcodec2_vpp_ft_plugin.so',
+    'vendor/lib64/libcodec2_vpp_mi_plugin.so',
+    'vendor/lib64/libcodec2_vpp_qt_plugin.so',
+    'vendor/lib64/libcodec2_vpp_roi_plugin.so',
+    'vendor/lib64/libcodec2_vpp_rs_plugin.so',
+    'vendor/lib64/libcodec2_vpp_rs_tran_shju_plugin.so',
+    'vendor/lib64/libsfplugin_ccodec_utils-stock.so',
+)
 SEVENTEEN_FIXUPS = [
     *[(f, renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'), digest=d)) for f, d in CAM_RS4_DPFW],
     ('vendor/lib64/libdpfw_rs4cam.so',
@@ -905,6 +938,20 @@ SEVENTEEN_FIXUPS = [
     ('vendor/lib64/libgf_hal.so', blob_fixup()
      .call(rename_import(b'/dev/goodix_fp\0', b'/dev/tran_fp\0\0\0'), need_tmp_dir=False)
      .call(sha256_is('8b943bc7b0a5af67833415e9cf595841c4de90c36ecf2655ef5648e30d355796'), need_tmp_dir=False)),
+    # A17's libcodec2 and libmnl are vendor_available system modules: a vendor prebuilt of the same
+    # name is refused ("partition is different: system(libcodec2) != vendor(prebuilt_libcodec2)"), and a
+    # renamed MODULE still collides on the install path (the libalsautils lesson above). The FILES get
+    # new names, as the -stock libraries do. HOT 60's libcodec2 is what every Codec2 library loaded on
+    # the rig (its overlay replaced the platform copy), RS4 -stock ones included: all 31 repointed.
+    ('vendor/lib64/libcodec2-hot60.so', blob_fixup().fix_soname()),
+    (CODEC2_HOT60_CONSUMERS, blob_fixup()
+     .replace_needed('libcodec2.so', 'libcodec2-hot60.so')
+     .call(must_not_need('libcodec2.so'), need_tmp_dir=False)),
+    # MediaTek's GPS libmnl (mnld) vs A17's netfilter libmnl (external/libmnl): stock's as libmnl-stock.
+    ('vendor/lib64/libmnl-stock.so', blob_fixup().fix_soname()),
+    ('vendor/bin/mnld', blob_fixup()
+     .replace_needed('libmnl.so', 'libmnl-stock.so')
+     .call(must_not_need('libmnl.so'), need_tmp_dir=False)),
 ]
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
 
