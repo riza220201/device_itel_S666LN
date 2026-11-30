@@ -900,19 +900,50 @@ HOT60_RENAMED = (
 )
 
 
-def repoint_hot60(ctx: BlobFixupCtx, file: File, file_path: str, *args, **kwargs):
-    """NEEDED <name>.so -> <name>-hot60.so for every name in HOT60_RENAMED this ELF needs."""
+# lineage-24.0's hardware/mediatek defines these MediaTek HIDL interfaces as system_ext modules:
+# the stock copies ship as <name>-stock.so (same "partition is different" refusal, build 1).
+MTK_HIDL_STOCK = (
+    'vendor.mediatek.hardware.bluetooth.audio@2.1',
+    'vendor.mediatek.hardware.bluetooth.audio@2.2',
+    'vendor.mediatek.hardware.lbs@1.0',
+    'vendor.mediatek.hardware.mtkradioex@2.0',
+    'vendor.mediatek.hardware.mtkradioex@3.0',
+    'vendor.mediatek.hardware.netdagent@1.0',
+)
+RENAMED = {**{n: n + '-hot60' for n in HOT60_RENAMED}, **{n: n + '-stock' for n in MTK_HIDL_STOCK}}
+
+
+def renamed_available() -> set:
+    """(new name, ELF class) pairs that ship: a 32-bit file is repointed only to a 32-bit copy."""
+    out = set()
+    for n in ('proprietary-files.txt', R54P1_LIST_NAME, HOT60_LIST):
+        for d in list_destinations(n, None):
+            b = d.rsplit('/', 1)[-1]
+            if b.endswith('.so') and b[:-3] in RENAMED.values():
+                out.add((b[:-3], 1 if d.startswith('vendor/lib/') else 2))
+    return out
+
+
+RENAMED_AVAILABLE = renamed_available()
+
+
+def repoint_renamed(ctx: BlobFixupCtx, file: File, file_path: str, *args, **kwargs):
+    """NEEDED <name>.so -> RENAMED[name].so where that copy ships for this ELF's class (the hot60gfx
+    rig's /vendor/lib overlay carried only the A175F mapper closure: other 32-bit users keep the
+    platform library)."""
     with open(file_path, 'rb') as f:
-        if f.read(4) != b'\x7fELF':
+        head = f.read(5)
+        if head[:4] != b'\x7fELF':
             return
+        bits = head[4]
         f.seek(0)
         libs = list(ELFFile(f).get_libs())
-    for lib in libs:
-        if lib.endswith('.so') and lib[:-3] in HOT60_RENAMED:
-            run_cmd([patchelf_version_path_map['0_17_2'], '--replace-needed', lib,
-                     lib[:-3] + '-hot60.so', file_path])
+    todo = [l for l in libs if l.endswith('.so') and (RENAMED.get(l[:-3]), bits) in RENAMED_AVAILABLE]
+    for lib in todo:
+        run_cmd([patchelf_version_path_map['0_17_2'], '--replace-needed', lib,
+                 RENAMED[lib[:-3]] + '.so', file_path])
     with open(file_path, 'rb') as f:
-        left = [l for l in ELFFile(f).get_libs() if l.endswith('.so') and l[:-3] in HOT60_RENAMED]
+        left = [l for l in ELFFile(f).get_libs() if l in todo]
     if left:
         raise AssertionError(f'{file.dst}: still needs {left}')
 
@@ -974,6 +1005,15 @@ SEVENTEEN_FIXUPS = [
     # loaded on the hot60gfx rig, whose overlay replaced the platform ones -- ship as <name>-hot60.so,
     # and every vendor binary that NEEDs one is repointed (repoint_hot60, appended to every file).
     *[(f, blob_fixup().fix_soname()) for f in sorted(d for d in HOT60_DSTS if d.endswith('-hot60.so'))],
+    *[(f, blob_fixup().fix_soname()) for f in sorted(
+        d for d in list_destinations('proprietary-files.txt', None)
+        if d.rsplit('/', 1)[-1][:-3] in {n + '-stock' for n in MTK_HIDL_STOCK})],
+    # A17 removed the HIDL android.hardware.light@2.0 and android.system.suspend@1.0. Only MediaTek's
+    # factory-mode test app NEEDs them; it can no longer link (factory boot mode only).
+    ('vendor/bin/factory', blob_fixup()
+     .remove_needed('android.hardware.light@2.0.so')
+     .remove_needed('android.system.suspend@1.0.so')
+     .call(must_not_need('android.hardware.light@2.0.so', 'android.system.suspend@1.0.so'), need_tmp_dir=False)),
     # MediaTek's GPS libmnl (mnld) vs A17's netfilter libmnl (external/libmnl): stock's as libmnl-stock.
     ('vendor/lib64/libmnl-stock.so', blob_fixup().fix_soname()),
     ('vendor/bin/mnld', blob_fixup()
@@ -983,7 +1023,7 @@ SEVENTEEN_FIXUPS = [
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
 blob_fixups = per_file(
     blob_fixups,
-    [(f, blob_fixup().call(repoint_hot60, need_tmp_dir=False)) for f in ALL_ELF_DSTS],
+    [(f, blob_fixup().call(repoint_renamed, need_tmp_dir=False)) for f in ALL_ELF_DSTS],
 )
 
 module = ExtractUtilsModule(

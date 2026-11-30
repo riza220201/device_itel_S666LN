@@ -1085,7 +1085,7 @@ vendor/lib/egl/egl.cfg
 -vendor/lib/librcs_interface.so
 -vendor/lib/libscltm.so
 -vendor/lib/meta_wifi_data.so
--vendor/lib/vendor.mediatek.hardware.netdagent@1.0.so
+-vendor/lib/vendor.mediatek.hardware.netdagent@1.0.so:vendor/lib/vendor.mediatek.hardware.netdagent@1.0-stock.so
 -vendor/lib/vendor.mediatek.hardware.nwk_opt@1.0.so
 -vendor/lib/libeffectsconfig.so:vendor/lib/libeffectsconfig-stock.so
 -vendor/lib/libfile_op.so
@@ -1356,8 +1356,8 @@ vendor/lib/egl/egl.cfg
 -vendor/lib/vendor.fpsensor.hardware.fpsensorhidlsvc@2.0.so
 -vendor/lib/vendor.mediatek.hardware.audio@6.1.so
 -vendor/lib/vendor.mediatek.hardware.audio@7.1.so
--vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.1.so
--vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.2.so
+-vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.1.so:vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.1-stock.so
+-vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.2.so:vendor/lib/vendor.mediatek.hardware.bluetooth.audio@2.2-stock.so
 -vendor/lib/vendor.mediatek.hardware.camera.atms@1.0.so
 -vendor/lib/vendor.mediatek.hardware.camera.bgservice@1.0.so
 -vendor/lib/vendor.mediatek.hardware.camera.bgservice@1.1.so
@@ -2282,8 +2282,8 @@ vendor/lib/egl/egl.cfg
 -vendor/lib64/vendor.mediatek.hardware.apuware.utils@2.0.so
 -vendor/lib64/vendor.mediatek.hardware.audio@6.1.so
 -vendor/lib64/vendor.mediatek.hardware.audio@7.1.so
--vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.1.so
--vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.2.so
+-vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.1.so:vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.1-stock.so
+-vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.2.so:vendor/lib64/vendor.mediatek.hardware.bluetooth.audio@2.2-stock.so
 -vendor/lib64/vendor.mediatek.hardware.camera.atms@1.0.so
 -vendor/lib64/vendor.mediatek.hardware.camera.bgservice@1.0.so
 -vendor/lib64/vendor.mediatek.hardware.camera.bgservice@1.1.so
@@ -2314,9 +2314,9 @@ vendor/lib/egl/egl.cfg
 -vendor/lib64/vendor.mediatek.hardware.mms@1.4.so
 -vendor/lib64/vendor.mediatek.hardware.mms@1.5.so
 -vendor/lib64/vendor.mediatek.hardware.mms@1.6.so
--vendor/lib64/vendor.mediatek.hardware.mtkradioex@2.0.so
--vendor/lib64/vendor.mediatek.hardware.mtkradioex@3.0.so
--vendor/lib64/vendor.mediatek.hardware.netdagent@1.0.so
+-vendor/lib64/vendor.mediatek.hardware.mtkradioex@2.0.so:vendor/lib64/vendor.mediatek.hardware.mtkradioex@2.0-stock.so
+-vendor/lib64/vendor.mediatek.hardware.mtkradioex@3.0.so:vendor/lib64/vendor.mediatek.hardware.mtkradioex@3.0-stock.so
+-vendor/lib64/vendor.mediatek.hardware.netdagent@1.0.so:vendor/lib64/vendor.mediatek.hardware.netdagent@1.0-stock.so
 -vendor/lib64/vendor.mediatek.hardware.neuropilot.agent@1.0.so
 -vendor/lib64/vendor.mediatek.hardware.neuropilot.agent@1.1.so
 -vendor/lib64/vendor.mediatek.hardware.neuropilot.agent@1.2.so
@@ -2389,7 +2389,7 @@ vendor/lib/egl/egl.cfg
 -vendor/lib64/libstrongswan.so
 -vendor/lib64/libthha.so;DISABLE_CHECKELF
 -vendor/lib64/vendor.mediatek.hardware.apmonitor@2.0.so
--vendor/lib64/vendor.mediatek.hardware.lbs@1.0.so
+-vendor/lib64/vendor.mediatek.hardware.lbs@1.0.so:vendor/lib64/vendor.mediatek.hardware.lbs@1.0-stock.so
 # Needed by libstrongswan.so (MediaTek's -md variants; no platform module).
 -vendor/lib/libcrypto-md.so
 -vendor/lib/libcurl-md.so
