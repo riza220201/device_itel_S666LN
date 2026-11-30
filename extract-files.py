@@ -896,6 +896,15 @@ SEVENTEEN_FIXUPS = [
      .call(patch_bytes(0x4a18, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
      .call(patch_bytes(0x4b10, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
      .call(sha256_is('9573819d6349754795bea07293b0aa41abbb05d4ec7739ab1bd203419282f11f'), need_tmp_dir=False)),
+    # 6.12 tran_fp_v2 registers /dev/tran_fp (misc 10:228); the 5.10-generation Goodix HAL opens
+    # /dev/goodix_fp. The path renamed in both places that open it (same node, same label) instead
+    # of the rig's mknod alias; proven at boot 2026-12-01 (unlock accepted, no /dev/goodix_fp).
+    (('vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service',), blob_fixup()
+     .call(rename_import(b'/dev/goodix_fp\0', b'/dev/tran_fp\0\0\0'), need_tmp_dir=False)
+     .call(sha256_is('6f1d03eef0f8cc3bf88520b9255c907600dcd75fea6eb2955d5059543397e9d0'), need_tmp_dir=False)),
+    ('vendor/lib64/libgf_hal.so', blob_fixup()
+     .call(rename_import(b'/dev/goodix_fp\0', b'/dev/tran_fp\0\0\0'), need_tmp_dir=False)
+     .call(sha256_is('8b943bc7b0a5af67833415e9cf595841c4de90c36ecf2655ef5648e30d355796'), need_tmp_dir=False)),
 ]
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
 
