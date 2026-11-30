@@ -21,7 +21,7 @@
 # (libgpud's 57 libc++ imports resolve against A16's own libc++) and graphics.common-V6-ndk
 # (libgpud NEEDs it but imports none of its symbols; the NEEDED is removed, see
 # extract-files.py -- A16 soong refuses V6 next to libgralloctypes' V7).
--vendor/lib/egl/mt6789/libGLES_mali.so|63141d7a04a88b254f350736cbb3e08056a65d81|2249830f879ffd1f9eb1444e81693d8fda1cdda3
--vendor/lib64/egl/mt6789/libGLES_mali.so|5231d2229a068c283c435376e6ec3ac656f05fdd|cf4ac7597bcc9e34d528fc2931a5277ed95bb3bf
--vendor/lib/mt6789/libmtk_mali_user.so:vendor/lib/libmtk_mali_user.so|6847fb43d5dd96258305db2ed919705462b39011
--vendor/lib64/mt6789/libmtk_mali_user.so:vendor/lib64/libmtk_mali_user.so|c1d70c49b1064d4d947602e18f39699ba1a1ae8a
+-vendor/lib/egl/mt6789/libGLES_mali.so|63141d7a04a88b254f350736cbb3e08056a65d81|d25e750805e44fc15830d29fe881387482d6da62
+-vendor/lib64/egl/mt6789/libGLES_mali.so|5231d2229a068c283c435376e6ec3ac656f05fdd|7ebea1ac313833d6c1de9279435b381e5c3ca61a
+-vendor/lib/mt6789/libmtk_mali_user.so:vendor/lib/libmtk_mali_user.so|6847fb43d5dd96258305db2ed919705462b39011|7ed7838d7a66163e93b8ecf9c0fee3a8379b185c
+-vendor/lib64/mt6789/libmtk_mali_user.so:vendor/lib64/libmtk_mali_user.so|c1d70c49b1064d4d947602e18f39699ba1a1ae8a|baad611959760d55cebedb36f0eac2d984e6c398

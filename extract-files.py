@@ -58,7 +58,8 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
-from extract_utils.utils import file_path_sha1
+from extract_utils.utils import file_path_sha1, run_cmd
+from extract_utils.tools import patchelf_version_path_map
 
 # The device tree imports this vendor namespace and this one imports it back:
 # blobs depend on the device tree's lib*-v31 modules (prebuilts/vndk31). Soong
@@ -805,17 +806,18 @@ blob_fixups = per_file(blob_fixups, ROUTE_L_FIXUPS)
 # The RS4 files the hot60gfx rig ran patched are fixups below; where the rig's bytes are
 # reproducible, the result must hash exactly to the file every 6.12 feature was verified on.
 HOT60_LIST = 'proprietary-files-hot60.txt'
+R54P1_LIST_NAME = 'proprietary-files-r54p1.txt'
 
 
-def list_destinations(name: str, sections: tuple[str, ...]) -> set:
+def list_destinations(name: str, sections: tuple[str, ...] | None) -> set:
     """Destinations listed under the sections whose header starts with one of `sections`
     (a section = a comment line after a blank line, as extract-utils splits them)."""
-    out, take, prev_blank = set(), False, True
+    out, take, prev_blank = set(), sections is None, True
     with open(path.join(path.dirname(path.abspath(__file__)), name)) as f:
         for line in f:
             line = line.strip()
             if line.startswith('#') and prev_blank:
-                take = line.lstrip('# ').startswith(sections)
+                take = sections is None or line.lstrip('# ').startswith(sections)
             elif line and not line.startswith('#') and take:
                 spec = line.split('|')[0].lstrip('-').split(';')[0]
                 src, _, dst = spec.partition(':')
@@ -861,39 +863,66 @@ CAM_RS4_DPFW = (
     ('vendor/lib64/mt6789/libmtkcam_mfb.so', 'fafb8bc6fe13b94e47aef81a528ef3e91689b19db78f8a1cc073eb4e26e6a4d7'),
     ('vendor/lib64/mt6789/libmtkcam_pipelinemodel_isp.so', 'a407e7aedc679b856369fb88c090abf0ced38b9971f8b84c586131ddd31dd624'),
 )
-CODEC2_HOT60_CONSUMERS = (
-    'vendor/bin/hw/android.hardware.media.c2@1.2-mediatek-64b',
-    'vendor/lib64/libcodec2_aidl.so',
-    'vendor/lib64/libcodec2_hal_common.so',
-    'vendor/lib64/libcodec2_hidl@1.0.so',
-    'vendor/lib64/libcodec2_hidl@1.0-stock.so',
-    'vendor/lib64/libcodec2_hidl@1.1.so',
-    'vendor/lib64/libcodec2_hidl@1.1-stock.so',
-    'vendor/lib64/libcodec2_hidl@1.2.so',
-    'vendor/lib64/libcodec2_hidl@1.2-stock.so',
-    'vendor/lib64/libcodec2_hidl_plugin.so',
-    'vendor/lib64/libcodec2_hidl_plugin-stock.so',
-    'vendor/lib64/libcodec2_mtk_c2store.so',
-    'vendor/lib64/libcodec2_mtk_vdec.so',
-    'vendor/lib64/libcodec2_mtk_venc.so',
-    'vendor/lib64/libcodec2_soft_common.so',
-    'vendor/lib64/libcodec2_soft_common-stock.so',
-    'vendor/lib64/libcodec2_soft_mtk_alacdec.so',
-    'vendor/lib64/libcodec2_soft_mtk_apedec.so',
-    'vendor/lib64/libcodec2_soft_mtk_imaadpcmdec.so',
-    'vendor/lib64/libcodec2_soft_mtk_mp3dec.so',
-    'vendor/lib64/libcodec2_soft_mtk_msadpcmdec.so',
-    'vendor/lib64/libcodec2_vpp_AIMEMC_plugin.so',
-    'vendor/lib64/libcodec2_vpp_AISR_plugin.so',
-    'vendor/lib64/libcodec2_vpp_fa_plugin.so',
-    'vendor/lib64/libcodec2_vpp_ft_plugin.so',
-    'vendor/lib64/libcodec2_vpp_mi_plugin.so',
-    'vendor/lib64/libcodec2_vpp_qt_plugin.so',
-    'vendor/lib64/libcodec2_vpp_roi_plugin.so',
-    'vendor/lib64/libcodec2_vpp_rs_plugin.so',
-    'vendor/lib64/libcodec2_vpp_rs_tran_shju_plugin.so',
-    'vendor/lib64/libsfplugin_ccodec_utils-stock.so',
+HOT60_RENAMED = (
+    'android.frameworks.sensorservice-V1-ndk',
+    'android.hardware.common-V2-ndk',
+    'android.hardware.common.fmq-V1-ndk',
+    'android.hardware.drm.common-V1-ndk',
+    'android.hardware.graphics.allocator-V2-ndk',
+    'android.hardware.graphics.allocator@2.0',
+    'android.hardware.graphics.allocator@3.0',
+    'android.hardware.graphics.allocator@4.0',
+    'android.hardware.graphics.common-V6-ndk',
+    'android.hardware.graphics.common@1.0',
+    'android.hardware.graphics.common@1.1',
+    'android.hardware.graphics.common@1.2',
+    'android.hardware.graphics.composer3-V4-ndk',
+    'android.hardware.graphics.mapper@2.0',
+    'android.hardware.graphics.mapper@2.1',
+    'android.hardware.graphics.mapper@3.0',
+    'android.hardware.graphics.mapper@4.0',
+    'android.hardware.sensors-V2-ndk',
+    'android.hardware.sensors-V3-ndk',
+    'android.hidl.memory@1.0',
+    'android.hidl.memory.token@1.0',
+    'android.system.suspend-V1-ndk',
+    'libcodec2',
+    'libcodec2_aidl',
+    'libcodec2_hal_common',
+    'libcodec2_hidl@1.0',
+    'libcodec2_hidl@1.1',
+    'libcodec2_hidl@1.2',
+    'libcodec2_soft_common',
+    'libcodec2_vndk',
+    'libgralloctypes',
+    'libgrallocusage',
+    'libtinyxml2',
 )
+
+
+def repoint_hot60(ctx: BlobFixupCtx, file: File, file_path: str, *args, **kwargs):
+    """NEEDED <name>.so -> <name>-hot60.so for every name in HOT60_RENAMED this ELF needs."""
+    with open(file_path, 'rb') as f:
+        if f.read(4) != b'\x7fELF':
+            return
+        f.seek(0)
+        libs = list(ELFFile(f).get_libs())
+    for lib in libs:
+        if lib.endswith('.so') and lib[:-3] in HOT60_RENAMED:
+            run_cmd([patchelf_version_path_map['0_17_2'], '--replace-needed', lib,
+                     lib[:-3] + '-hot60.so', file_path])
+    with open(file_path, 'rb') as f:
+        left = [l for l in ELFFile(f).get_libs() if l.endswith('.so') and l[:-3] in HOT60_RENAMED]
+    if left:
+        raise AssertionError(f'{file.dst}: still needs {left}')
+
+
+ALL_ELF_DSTS = sorted(
+    d for n in ('proprietary-files.txt', R54P1_LIST_NAME, HOT60_LIST)
+    for d in list_destinations(n, None)
+    if d.endswith('.so') or '/bin/' in d
+)
+
 SEVENTEEN_FIXUPS = [
     *[(f, renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'), digest=d)) for f, d in CAM_RS4_DPFW],
     ('vendor/lib64/libdpfw_rs4cam.so',
@@ -938,15 +967,13 @@ SEVENTEEN_FIXUPS = [
     ('vendor/lib64/libgf_hal.so', blob_fixup()
      .call(rename_import(b'/dev/goodix_fp\0', b'/dev/tran_fp\0\0\0'), need_tmp_dir=False)
      .call(sha256_is('8b943bc7b0a5af67833415e9cf595841c4de90c36ecf2655ef5648e30d355796'), need_tmp_dir=False)),
-    # A17's libcodec2 and libmnl are vendor_available system modules: a vendor prebuilt of the same
-    # name is refused ("partition is different: system(libcodec2) != vendor(prebuilt_libcodec2)"), and a
-    # renamed MODULE still collides on the install path (the libalsautils lesson above). The FILES get
-    # new names, as the -stock libraries do. HOT 60's libcodec2 is what every Codec2 library loaded on
-    # the rig (its overlay replaced the platform copy), RS4 -stock ones included: all 31 repointed.
-    ('vendor/lib64/libcodec2-hot60.so', blob_fixup().fix_soname()),
-    (CODEC2_HOT60_CONSUMERS, blob_fixup()
-     .replace_needed('libcodec2.so', 'libcodec2-hot60.so')
-     .call(must_not_need('libcodec2.so'), need_tmp_dir=False)),
+    # A17's platform libraries are vendor_available (or VNDK-snapshot / aidl_interface) modules:
+    # soong refuses a same-named vendor prebuilt ("partition is different: system(libcodec2) !=
+    # vendor(prebuilt_libcodec2)", build 1), and a renamed MODULE still collides on the install path
+    # (the libalsautils lesson above). HOT 60's / A175F's copies of them -- what every vendor process
+    # loaded on the hot60gfx rig, whose overlay replaced the platform ones -- ship as <name>-hot60.so,
+    # and every vendor binary that NEEDs one is repointed (repoint_hot60, appended to every file).
+    *[(f, blob_fixup().fix_soname()) for f in sorted(d for d in HOT60_DSTS if d.endswith('-hot60.so'))],
     # MediaTek's GPS libmnl (mnld) vs A17's netfilter libmnl (external/libmnl): stock's as libmnl-stock.
     ('vendor/lib64/libmnl-stock.so', blob_fixup().fix_soname()),
     ('vendor/bin/mnld', blob_fixup()
@@ -954,6 +981,10 @@ SEVENTEEN_FIXUPS = [
      .call(must_not_need('libmnl.so'), need_tmp_dir=False)),
 ]
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
+blob_fixups = per_file(
+    blob_fixups,
+    [(f, blob_fixup().call(repoint_hot60, need_tmp_dir=False)) for f in ALL_ELF_DSTS],
+)
 
 module = ExtractUtilsModule(
     'S666LN',
