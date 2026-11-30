@@ -51,6 +51,7 @@ from extract_utils.fixups_blob import (
     blob_fixups_user_type,
 )
 from extract_utils.fixups_lib import (
+    lib_fixup_remove,
     lib_fixups,
     lib_fixups_user_type,
 )
@@ -70,7 +71,12 @@ namespace_imports = [
     'hardware/mediatek',
 ]
 
-# No lib_fixups of our own. lineage-23.2's first answer to libalsautils lived here
+WIFI_HIDL_RESTRICTED = (
+    *(f'android.hardware.wifi.supplicant@1.{v}' for v in range(5)),
+    *(f'android.hardware.wifi.hostapd@1.{v}' for v in range(4)),
+)
+
+# lineage-23.2 had no lib_fixups of its own (seventeen adds WIFI_HIDL_RESTRICTED). Its first answer to libalsautils lived here
 # (;MODULE_SUFFIX=_vendor + lib_fixup_vendor_suffix): it cleared soong's
 # "partition is different: system(libalsautils) != vendor(prebuilt_libalsautils)"
 # but not kati -- A16's libalsautils is vendor_available, so its vendor variant
@@ -80,6 +86,11 @@ namespace_imports = [
 # libalsautils-stock.so; see blob_fixups.
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
+    # seventeen (A17): the HIDL Wi-Fi supplicant/hostapd interfaces are visible only to the Wifi
+    # mainline module ("depends on ... which is not visible to this module"). Stock's daemons and
+    # Transsion's hostapd interface keep the NEEDED; device.mk installs all nine as .vendor packages
+    # (PRODUCT_PACKAGES, which visibility does not govern), and the three carry DISABLE_CHECKELF.
+    WIFI_HIDL_RESTRICTED: lib_fixup_remove,
 }
 
 
