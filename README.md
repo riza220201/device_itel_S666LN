@@ -44,6 +44,35 @@ This is the **`lineage-23.2`** branch: LineageOS 23.2 (Android 16), built and
 tested as **AICP w16.2**. The Android 13 tree (LineageOS 20, tested with crDroid
 13.0) lives on `lineage-20.0`.
 
+## Branch `seventeen`: Android 17 (PixelOS) on a 6.12 kernel
+
+This branch moves the RS4 to **android16-6.12** (KMI generation 5), like every other MT6789
+phone on Android 16. Kernel: [`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel)
+branch `6.12` (Ujang-X-Hinojoburi), imported into `device_itel_S666LN-kernel` branch
+`seventeen` together with first-stage and vendor_dlkm module sets built from MediaTek's 6.12
+source (Kleaf), Transsion binaries only where no source exists.
+
+The RS4's own 5.10-generation display, gralloc, Codec2 and PQ userspace cannot drive the
+6.12-generation drivers, so this branch takes the **Infinix HOT 60 Pro+ (X6886) Android 16**
+6.12-generation set for those, at the RS4's own service paths (`proprietary-files-hot60.txt`,
+pinned), plus the A175F 32-bit mapper closure, Mesa 27 (`mm/p0-27`, AIMapper) for GL and Vulkan,
+and a few measured fixups of RS4 blobs (`extract-files.py`). Every piece was first run on the
+phone through a root-mounted rig on 6.12 and verified there feature by feature (display, GPU,
+touch and double-tap-to-wake, modem/LTE/calls/SMS, Wi-Fi, Bluetooth, GPS, audio, camera and
+torch, HW video decode/encode, sensors, battery/charger, thermal, fingerprint, microSD, zram);
+the tree reproduces the rig's files byte for byte where the rig's bytes are reproducible.
+
+```
+repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
+# + the local manifest from github.com/riza220201/itel_rs4_PixelOS (branch seventeen of our repos)
+. build/envsetup.sh
+breakfast S666LN            # = lunch custom_S666LN-cp2a-userdebug
+m pixelos
+```
+
+Status: **first PixelOS build pending** at the time of writing; a ROM image from this branch
+has not been booted yet (the rig, not this tree, is what ran on the phone).
+
 ## Device
 
 | | |
@@ -224,21 +253,14 @@ runtime. That is what the first boot is for.
 
 ## Kernel
 
-The tree ships the kernel from the separate custom-kernel project (v9 vanilla:
-Neutron clang, BORE, NTSYNC), committed in `device_itel_S666LN-kernel`'s `prebuilt/`.
-`import-kernel.sh` installs it and refuses any kernel that is not byte-identical
-to the published one or that fails the KMI check against the vendor modules.
-
-When the kernel package carries no import at all, the build falls back to plain
-GKI built from `kernel/itel/S666LN` (`s666ln_defconfig`, `clang-r416183b` from
-LineageOS's manifest) and says so loudly: the tree still builds from public
-sources alone. That kernel reports the GKI source's own default version string
-(`5.10.<sublevel>-g<commit>`), not the custom kernel's name — `s666ln_defconfig`
-is shared with the kernel project, so the fallback merges
-`configs/kernel/gki-default-version.config` back to GKI's defaults. It loads the
-same vendor modules (the KMI gate passes it on all 404) but has none of v9's
-additions; the BORE and NTSYNC patches belong to the kernel project and
-deliberately are not in the GKI fork. A partial import is an error.
+Branch `seventeen`: the kernel is the vanilla 6.12 build of the kernel project, committed in
+`device_itel_S666LN-kernel`'s `prebuilt/` by `import-kernel.sh`, which refuses a root (KSU)
+build, a zram/zsmalloc pair from another build (`MODULE_SIG_PROTECT`), or any module set that
+fails `kmi-gate.py`. There is no from-source fallback on this branch (`kernel/itel/S666LN` is
+the 5.10 fork; it is kept only for the userspace headers step). `kmi-gate.py` replaces the 5.10
+`module_layout` gate: 6.12 has no such symbol, so every import of every module (including the
+long-name `__version_ext_*` records) is resolved against `vmlinux.symvers` and the other
+modules' exports, at import time and again in every build.
 
 ## GPU: Mali r54p1
 
