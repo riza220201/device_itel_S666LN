@@ -1048,6 +1048,18 @@ SEVENTEEN_FIXUPS = [
     ('vendor/bin/mnld', blob_fixup()
      .replace_needed('libmnl.so', 'libmnl-stock.so')
      .call(must_not_need('libmnl.so'), need_tmp_dir=False)),
+    # Stock's boot-control impl on 6.12: SetBootRegionSlot tries the old UFS_IOCTL_QUERY on
+    # /dev/block/sdc (gone on 6.12), then libmtk_bsg ioctrl_w_attr(/dev/ufs-bsg0), which returns
+    # 0 on SUCCESS -- and branches `cbz w21 -> eMMC fallback`, so every slot switch that worked
+    # reports "Operation failed" (update_engine's final setActiveBootSlot, bootctl, OTA). The
+    # ufshcd_upiu tracepoint showed bBootLunEn written with response 0x00 while bootctl said
+    # rc 70. `cbnz` (proven live in OrangeFox on 6.12: rc 70 -> 0, both directions); 5.10 never
+    # reached the branch (the old ioctl answered first). The offset is stock's (ce1d8bc5), unmoved
+    # by the patchelf steps above; the digest is the whole fixed-up file.
+    ('vendor/lib64/hw/android.hardware.boot@1.0-impl-1.2-mtkimpl-stock.so', blob_fixup()
+     .call(patch_bytes(0xbf50, bytes.fromhex('d5f5ff34'), bytes.fromhex('d5f5ff35')), need_tmp_dir=False)
+     .call(sha256_is('e709384d7d02a4d50b861a4e3b697ab072fe78cb607d9d557a935c529f8855d5'),
+           need_tmp_dir=False)),
 ]
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
 blob_fixups = per_file(
