@@ -969,6 +969,12 @@ ALL_ELF_DSTS = sorted(
 
 SEVENTEEN_FIXUPS = [
     *[(f, renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'), digest=d)) for f, d in CAM_RS4_DPFW],
+    # Two more stock users of libdpframework's DpAsyncBlitStream ABI, found by check_elf_file in build 1
+    # (the rig loaded HOT 60's library under them, which lacks those symbols: they could not have loaded).
+    *[(f, renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'))) for f in (
+        'vendor/lib64/hw/vendor.mediatek.hardware.mms@1.6-impl.so',
+        'vendor/lib64/libgpu_aux.so',
+    )],
     ('vendor/lib64/libdpfw_rs4cam.so',
      renamed((b'libdpframework.so', b'libdpfw_rs4cam.so'), (b'libaiselector.so', b'libaisel_rs4c.so'),
              digest='56b820451ad86c7126c41a695f763da3903a347c56ee5a9aea9dbc63abc05475')),
