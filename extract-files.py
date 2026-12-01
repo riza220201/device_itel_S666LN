@@ -62,6 +62,9 @@ from extract_utils.main import (
 from extract_utils.utils import file_path_sha1, run_cmd
 from extract_utils.tools import patchelf_version_path_map
 
+sys.path.insert(0, path.join(path.dirname(path.abspath(__file__)), 'tools'))
+import dyntables  # noqa: E402  (tools/dyntables.py: patchelf vs Android's own dynamic tags)
+
 # The device tree imports this vendor namespace and this one imports it back:
 # blobs depend on the device tree's lib*-v31 modules (prebuilts/vndk31). Soong
 # namespace imports are plain search lists, mutual imports are allowed
@@ -1062,9 +1065,22 @@ SEVENTEEN_FIXUPS = [
            need_tmp_dir=False)),
 ]
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
+
+
+def android_tables_follow_sections(ctx: BlobFixupCtx, file: File, file_path: str, *args, **kwargs):
+    """LAST step on every ELF: patchelf moves .relr.dyn (and Android's packed REL/RELA) when it
+    grows .dynstr, X-fills the old bytes and leaves DT_ANDROID_RELR pointing at them. PixelOS
+    build 6's android.hardware.graphics.common@1.1-hot60.so killed zygote, composer, allocator,
+    c2, camera and the NN shim in soinfo::relocate() that way (tools/dyntables.py says more)."""
+    for change in dyntables.repair(file_path):
+        print(f'{file.dst}: {change}')
+
+
 blob_fixups = per_file(
     blob_fixups,
-    [(f, blob_fixup().call(repoint_renamed, need_tmp_dir=False)) for f in ALL_ELF_DSTS],
+    [(f, blob_fixup()
+      .call(repoint_renamed, need_tmp_dir=False)
+      .call(android_tables_follow_sections, need_tmp_dir=False)) for f in ALL_ELF_DSTS],
 )
 
 module = ExtractUtilsModule(
@@ -1114,5 +1130,12 @@ if __name__ == '__main__':
     utils = ExtractUtils.device(module)
     utils.run()
     ok = [pins_hold(n) for n in (R54P1_LIST, HOT60_LIST)]
+    # Pinned files are restored from the tree without re-running fixups, so a broken pinned
+    # file survives every re-extraction: the gate reads the whole result, not just the fixed.
+    n, stale = dyntables.scan([path.join(module.vendor_path, 'proprietary')])
+    for p, bad in stale:
+        print(f'dyntables gate: {path.relpath(p, module.vendor_path)}: {"; ".join(bad)}')
+    print(f'dyntables gate: {n} ELFs, {"no stale dynamic-table pointers" if not stale else "FAILED"}')
+    ok.append(not stale)
     if not all(ok):
         sys.exit(1)

@@ -36,7 +36,7 @@ vendor/etc/vintf/manifest/mapper.mediatek.xml|fc47329ecf82724cbfd5a3da69d4588397
 -vendor/lib64/android.hardware.graphics.allocator@4.0.so:vendor/lib64/android.hardware.graphics.allocator@4.0-hot60.so|9b3d7c5067d0c68674658ff57ae206870f6c09c0|6abe450a143e72c219a3e4341c0443099afb2b9a
 -vendor/lib64/android.hardware.graphics.common-V6-ndk.so:vendor/lib64/android.hardware.graphics.common-V6-ndk-hot60.so|1a2068d58741893f4bac1df302cd0230f86d2220|b8e77319d7d7e86d0ed7eb3cd9bf890985955359
 -vendor/lib64/android.hardware.graphics.common@1.0.so:vendor/lib64/android.hardware.graphics.common@1.0-hot60.so|0b9ca70d64542d0b11220ff7ad90941ca31abdc5|1cee72156a2c101e9a117e91f87aa7792915ff3f
--vendor/lib64/android.hardware.graphics.common@1.1.so:vendor/lib64/android.hardware.graphics.common@1.1-hot60.so|a12f18e4b537c743851bcc1ef76f1fcc8d0d1b61|9d112dd22cbc41abb1c35023d3d02a6b19af9a77
+-vendor/lib64/android.hardware.graphics.common@1.1.so:vendor/lib64/android.hardware.graphics.common@1.1-hot60.so|a12f18e4b537c743851bcc1ef76f1fcc8d0d1b61|4c56f1547f6c7b6b6d1db2dfe94287c3cd84528d
 -vendor/lib64/android.hardware.graphics.common@1.2.so:vendor/lib64/android.hardware.graphics.common@1.2-hot60.so|137d2daf79799938dc6d7047fcb330be867be1e7|38f9c37f6ee7eec34d2dd31b250276520a835113
 -vendor/lib64/android.hardware.graphics.composer3-V4-ndk.so:vendor/lib64/android.hardware.graphics.composer3-V4-ndk-hot60.so|fc81c0a4cb3b37c7441628e421304ef47f6f9bfb|a48d7205fe0d51b19c00e4f992e6c6dd814314ec
 -vendor/lib64/android.hardware.graphics.mapper@2.0.so:vendor/lib64/android.hardware.graphics.mapper@2.0-hot60.so|254245f6b5b80872e8806d8b5c463e9e6c5a8855|998abea0474c471c0040680dfc8af9d9e7b4cd35

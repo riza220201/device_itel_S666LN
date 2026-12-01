@@ -405,15 +405,27 @@ BOARD_USES_METADATA_PARTITION := true
 # offers no real protection; it is kept as-is so verified boot stays green
 # under the device's patched LK. Real signing keys are a ROM decision and
 # belong in the build recipe, not here.                                 [V]
+#
+# 🔴 Verification ENABLED (no `--flags 2`) -- mandatory on Android 17 under the
+# patched (fenrir) LK. That LK reports verifiedbootstate=green, which libfs_avb
+# reads as LOCKED, and since A17 AvbHandle::Open() checks the bootloader's
+# androidboot.vbmeta.{size,hash_alg,digest} ALWAYS (A16 skipped it for a
+# VERIFICATION_DISABLED vbmeta). With `--flags 2` libavb in the LK publishes no
+# vbmeta.* at all, so first-stage init died "vbmeta digest error isn't allowed"
+# 7 ms after mounting /metadata and rebooted to the bootloader (PixelOS build 6,
+# a 14 s loop). The same images re-signed with flags 0 booted past first stage.
+#
+# Chained rollback indexes are 0, as proven on the phone: an LK that believes it
+# is locked may store a verified rollback index, and a stored security-patch date
+# can never be lowered again (an older-SPL stock vbmeta would then be refused).
 BOARD_AVB_ENABLE := true
 BOARD_AVB_ALGORITHM := SHA256_RSA2048
 BOARD_AVB_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_ROLLBACK_INDEX := 1
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 2
 BOARD_AVB_VBMETA_SYSTEM := product system system_ext
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 0
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 
 # vbmeta_vendor. AB_OTA_PARTITIONS lists it, but without this block the build
@@ -435,7 +447,7 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 BOARD_AVB_VBMETA_VENDOR := vendor
 BOARD_AVB_VBMETA_VENDOR_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_VBMETA_VENDOR_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := 0
 BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 4
 
 # Display                                                              [V]
