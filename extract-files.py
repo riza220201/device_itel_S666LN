@@ -903,6 +903,7 @@ HOT60_RENAMED = (
     'libcodec2_hidl@1.0',
     'libcodec2_hidl@1.1',
     'libcodec2_hidl@1.2',
+    'libcodec2_hidl_plugin',  # vendor-only source, but prefer: would replace it inside frameworks/av's own libraries
     'libcodec2_soft_common',
     'libcodec2_vndk',
     'libformatter',  # A17: a host-only rust_library of this name (system/software_defined_vehicle)
