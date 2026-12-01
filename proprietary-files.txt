@@ -67,7 +67,7 @@ vendor/app/mcRegistry/e97c270ea5c44c58bcd3384a2fa2539e.tabin
 -vendor/bin/dmc_core
 -vendor/bin/em_hidl
 -vendor/bin/epdg_wod
--vendor/bin/factory
+-vendor/bin/factory;DISABLE_CHECKELF
 -vendor/bin/fpsgo
 -vendor/bin/fuelgauged
 -vendor/bin/fuelgauged_nvram

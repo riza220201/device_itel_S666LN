@@ -1040,6 +1040,9 @@ SEVENTEEN_FIXUPS = [
     ('vendor/bin/hw/wpa_supplicant', blob_fixup()
      .call(rename_import(b'/vendor/etc/wifi/wpa_supplicant.conf\0', b'/vendor/etc/wifi/wpa_stock_supp.conf\0'),
            need_tmp_dir=False)),
+    # A16 renamed GraphicBufferSource::getHGraphicBufferProducer() (libstagefright_bufferqueue_helper);
+    # HOT 60's codec2 HIDL utils still import the old name, like stock's: the same libshim_bqhelper.
+    (tuple(f'vendor/lib64/libcodec2_hidl@1.{v}-hot60.so' for v in range(3)), shim('libshim_bqhelper.so')),
     # MediaTek's GPS libmnl (mnld) vs A17's netfilter libmnl (external/libmnl): stock's as libmnl-stock.
     ('vendor/lib64/libmnl-stock.so', blob_fixup().fix_soname()),
     ('vendor/bin/mnld', blob_fixup()
