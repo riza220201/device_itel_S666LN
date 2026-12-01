@@ -70,8 +70,9 @@ breakfast S666LN            # = lunch custom_S666LN-cp2a-userdebug
 m pixelos
 ```
 
-Status: **first PixelOS build pending** at the time of writing; a ROM image from this branch
-has not been booted yet (the rig, not this tree, is what ran on the phone).
+Status (2026-12-01): **PixelOS builds** from this branch (`PixelOS_S666LN-17.0-20261201-0146`, userdebug,
+unsigned test build); its kernel, DTB, DTBO and all 297 modules were checked byte for byte against the
+kernel package. **It has not been booted yet**: the rig, not this tree, is what ran on the phone.
 
 ## Device
 
