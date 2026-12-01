@@ -160,6 +160,15 @@ TARGET_FORCE_PREBUILT_KERNEL := true
 # import's vmlinux.symvers.
 KMI_SYMVERS := $(S666LN_KERNEL_PREBUILT)/vmlinux.symvers
 
+# Install the kernel package's modules byte for byte. The build strips modules by default, which
+# drops the appended signature: this kernel enforces MODULE_SIG_PROTECT, so a stripped zram.ko loses
+# kernel_read_file_from_path and the phone runs without zram (build 4 shipped zram/zsmalloc and
+# Google's libarc4/rfkill stripped). Unsigned modules in the package are already debug-stripped.
+BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
+BOARD_DO_NOT_STRIP_VENDOR_KERNEL_RAMDISK_MODULES := true
+BOARD_DO_NOT_STRIP_RECOVERY_MODULES := true
+
 # Kernel modules. _LOAD is mandatory: if left unset the build defaults it to the
 # FULL module list, and neither partition loads all of what it carries
 # (seventeen: vendor_dlkm ships 98 and loads 73, the rest load from vendor rc
