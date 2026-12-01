@@ -23,7 +23,7 @@
     Header from the stock assemble_vintf run removed — it listed that build's
     input fragment names, which mean nothing in this tree.
 -->
-<manifest version="4.0" type="device" target-level="6">
+<manifest version="4.0" type="device" target-level="7">
     <hal format="hidl">
         <name>android.hardware.audio</name>
         <transport>hwbinder</transport>
