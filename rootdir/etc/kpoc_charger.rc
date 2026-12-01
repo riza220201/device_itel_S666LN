@@ -1,0 +1,19 @@
+# MediaTek's power-off (KPOC) charging program, run the way stock rev 28 runs it (stock's
+# kpoc_charger.rc: on charger -> start kpoc_charger), from system_ext instead of system.
+# It draws the logo partition's charging frames with the battery level, holds the charging
+# wakelock, and handles the power key (boot) and unplug (power off). Without it the RS4 showed
+# only LK's static picture while charging off.
+#
+# Started once the vendor's init.insmod.sh has loaded the charger, battery and fuel-gauge
+# modules (insmod_sh starts on early-init, so it runs in charger mode too, and sets
+# vendor.all.modules.ready=1 when done), as HOT 60 Pro+ A16 (6.12) gates its own copy.
+# `disabled` keeps `class_start charger` from starting it before then.
+on property:ro.bootmode=charger && property:vendor.all.modules.ready=1
+    start kpoc_charger
+
+service kpoc_charger /system_ext/bin/kpoc_charger
+    class charger
+    user root
+    group system wakelock
+    capabilities BLOCK_SUSPEND SYS_ADMIN SYS_BOOT
+    disabled

@@ -2417,3 +2417,14 @@ vendor/lib/egl/egl.cfg
 # libaiselector under a new name too. Same-length in-place renames (extract-files.py).
 -vendor/lib64/mt6789/libdpframework.so:vendor/lib64/libdpfw_rs4cam.so
 -vendor/lib64/mt6789/libaiselector.so:vendor/lib64/libaisel_rs4c.so
+
+# Charger mode (KPOC): MediaTek's power-off charging program, from stock SYSTEM into system_ext
+# Stock rev 28 runs /system/bin/kpoc_charger in charger mode (its kpoc_charger.rc: on charger ->
+# start). It draws the logo partition's charging frames through libshowlogo (RS4/Transsion layout),
+# holds the charging wakelock, and handles the power key and unplug. It lived on stock's SYSTEM, so
+# every ROM with its own system lost it and showed only LK's static picture (only the OriginOS port,
+# whose vivo system carries one, worked). The policy is device/mediatek/sepolicy_vndr's kpoc_charger
+# (file_contexts already cover system_ext); the rc is rootdir/etc/kpoc_charger.rc; the A17 platform
+# libraries it needs (libsuspend, libdrm, health-V1-ndk, libhidltransport) are PRODUCT_PACKAGES.
+-system/bin/kpoc_charger:system_ext/bin/kpoc_charger|6dacda5df652c27cff9cfe9dc4f3f7a803cbb312
+-system/lib64/libshowlogo.so:system_ext/lib64/libshowlogo.so|b7b1e481aaf622ce2560a575b272da5f1239f518

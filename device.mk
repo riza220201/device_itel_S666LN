@@ -820,6 +820,19 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/ueventd.mt6789.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
 
+# Charger mode (power-off charging): MediaTek's kpoc_charger + libshowlogo, stock rev 28
+# binaries in system_ext (vendor tree, proprietary-files.txt says why), started by this rc.
+# Stock linked them against its system's libsuspend, libdrm, health-V1-ndk and
+# libhidltransport; A17 builds those but installs none of them on system, so they are
+# requested here (every import of both binaries resolves against A17's libraries).
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/kpoc_charger.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/kpoc_charger.rc
+PRODUCT_PACKAGES += \
+    android.hardware.health-V1-ndk \
+    libdrm \
+    libhidltransport \
+    libsuspend
+
 # fstab. Needed twice: first-stage mount reads it out of the vendor_boot
 # ramdisk, and later consumers read the copy on /vendor. Stock ships both, and
 # stock's two copies are byte-identical.
