@@ -44,7 +44,17 @@ PRODUCT_VIRTUAL_AB_OTA := true
 # "Successfully switched snapshot device to a merge target" x6 -> MergeCompleted
 # in 15.7 s, kSuccess. Plain Virtual A/B (kernel dm-snapshot), as the installs
 # are written; stock's compression / userspace-snapshot set is not used.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
+#
+# Set the property directly, NOT via virtual_ab_ota.mk: that file also adds
+# e2fsck_ramdisk, whose (unused) shared_libs put A17 bionic -- libc.so, libdl.so,
+# ld-android.so -- plus a static e2fsck at the ROOT of the boot ramdisk. LK
+# unpacks the boot ramdisk AFTER vendor_boot's recovery fragment, so in a
+# recovery boot those files overwrite the recovery's own /system/lib64; the
+# A16-built OrangeFox init (PID 1, dynamic) then runs A16 linker64 + A17 libc
+# and dies: "Attempted to kill init! exitcode=0x0000000b" (build 9). Measured:
+# build 9's vendor_boot_b + build 7's boot (no ramdisk /system) -> OrangeFox on
+# slot B in 17 s, and PixelOS build 9 boots normally on it.
+PRODUCT_VENDOR_PROPERTIES += ro.virtual_ab.enabled=true
 
 PRODUCT_PACKAGES += \
     fastbootd
