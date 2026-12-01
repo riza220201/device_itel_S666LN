@@ -611,5 +611,4 @@
         Leaving it out lets assemble_vintf write whatever BOARD_SEPOLICY_VERS is,
         so this file cannot drift from the sepolicy actually being built.
     -->
-    <kernel target-level="202504"/>
 </manifest>
