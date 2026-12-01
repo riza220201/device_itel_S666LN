@@ -33,6 +33,18 @@ PRODUCT_PACKAGES += \
 # board_config.mk makes PRODUCT_* readonly before BoardConfig.mk is included.
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_VIRTUAL_AB_OTA := true
+# ...and the property that makes the ROM's update_engine ACT on Virtual A/B.
+# PRODUCT_VIRTUAL_AB_OTA alone does not set ro.virtual_ab.enabled (stock: true).
+# A recovery with snapshot support (OrangeFox) installs into COW snapshots and
+# first-stage init boots them, but with the property empty update_engine swaps
+# CleanupPreviousUpdateAction for a NoOpAction: the snapshots were never merged,
+# slot B ran on base+COW for good, and any recovery mapping the base partitions
+# read garbage ("cannot find valid erofs superblock" for /vendor). Measured on
+# PixelOS build 7: setprop ro.virtual_ab.enabled true + restart update_engine ->
+# "Successfully switched snapshot device to a merge target" x6 -> MergeCompleted
+# in 15.7 s, kSuccess. Plain Virtual A/B (kernel dm-snapshot), as the installs
+# are written; stock's compression / userspace-snapshot set is not used.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 
 PRODUCT_PACKAGES += \
     fastbootd
