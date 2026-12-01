@@ -1,0 +1,10 @@
+# Stock's wpa_supplicant (vendor/etc/init/android.hardware.wifi.supplicant-service.rc,
+# "user wifi" commented out) starts as root and drops to user wifi by itself. Denied
+# setuid/setgid, it stays root, and root without dac_override cannot create
+# /data/vendor/wifi/wpa/wpa_supplicant.conf in the wifi:wifi 0770 directory. Old /data
+# that already had the file hid this (dontaudit.te's dac_* note); a /data without it never
+# gets Wi-Fi: "Cannot set RW to .../wpa_supplicant.conf. Errno: Permission denied" ->
+# "Failed to create ISupplicantIface" -> "ClientModeManager start failed!".
+# Measured on PixelOS build 10: the live rule -> the daemon runs as wifi, writes the conf
+# (wifi:wifi 0660 wpa_data_file), Wi-Fi enables in 2 s and scans 7 networks.
+allow hal_wifi_supplicant_default self:capability { setuid setgid };
