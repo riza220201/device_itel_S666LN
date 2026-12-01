@@ -1027,6 +1027,13 @@ SEVENTEEN_FIXUPS = [
      .remove_needed('android.hardware.light@2.0.so')
      .remove_needed('android.system.suspend@1.0.so')
      .call(must_not_need('android.hardware.light@2.0.so', 'android.system.suspend@1.0.so'), need_tmp_dir=False)),
+    # lineage-24.0's hardware/mediatek installs its own /vendor/etc/wifi/wpa_supplicant.conf (Soong
+    # install rule, so the stock copy cannot share the path), with rsn_overriding=1, an option this
+    # A12 supplicant does not know (unknown global field = config rejected). Stock's template moves
+    # to wpa_stock_supp.conf (configs/wifi) and the one path the daemon copies it from is renamed.
+    ('vendor/bin/hw/wpa_supplicant', blob_fixup()
+     .call(rename_import(b'/vendor/etc/wifi/wpa_supplicant.conf\0', b'/vendor/etc/wifi/wpa_stock_supp.conf\0'),
+           need_tmp_dir=False)),
     # MediaTek's GPS libmnl (mnld) vs A17's netfilter libmnl (external/libmnl): stock's as libmnl-stock.
     ('vendor/lib64/libmnl-stock.so', blob_fixup().fix_soname()),
     ('vendor/bin/mnld', blob_fixup()
