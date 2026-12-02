@@ -44,35 +44,40 @@ This is the **`lineage-23.2`** branch: LineageOS 23.2 (Android 16), built and
 tested as **AICP w16.2**. The Android 13 tree (LineageOS 20, tested with crDroid
 13.0) lives on `lineage-20.0`.
 
-## Branch `seventeen`: Android 17 (PixelOS) on a 6.12 kernel
+## Branch `seventeen`: Android 17 (PixelOS) on a 6.12 LTS kernel
 
-This branch moves the RS4 to **android16-6.12** (KMI generation 5), like every other MT6789
-phone on Android 16. Kernel: [`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel)
-branch `6.12` (Ujang-X-Hinojoburi), imported into `device_itel_S666LN-kernel` branch
-`seventeen` together with first-stage and vendor_dlkm module sets built from MediaTek's 6.12
-source (Kleaf), Transsion binaries only where no source exists.
+This branch moves the RS4 to **android16-6.12-lts** (`6.12.119`, KMI generation 7). Kernel:
+[`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel) (`6.12.119-Ujang-X-Hinojoburi`,
+Kleaf + Neutron clang), imported into `device_itel_S666LN-kernel` branch `seventeen` together with
+188 first-stage (`vendor_boot`) and 97 `vendor_dlkm` modules (73 loaded at early-init via
+`modules.load`, the rest on vendor rc triggers) built from MediaTek's 6.12 source and Transsion/RS4
+driver sources — with the one exception of the RS4 5.10 `hi5022q` / `gc08a8` camera sensor drivers
+binary-grafted into the source-built `imgsensor_isp6s.ko`.
 
 The RS4's own 5.10-generation display, gralloc, Codec2 and PQ userspace cannot drive the
 6.12-generation drivers, so this branch takes the **Infinix HOT 60 Pro+ (X6886) Android 16**
 6.12-generation set for those, at the RS4's own service paths (`proprietary-files-hot60.txt`,
 pinned), plus the A175F 32-bit mapper closure, Mesa 27 (`mm/p0-27`, AIMapper) for GL and Vulkan,
-and a few measured fixups of RS4 blobs (`extract-files.py`). Every piece was first run on the
-phone through a root-mounted rig on 6.12 and verified there feature by feature (display, GPU,
-touch and double-tap-to-wake, modem/LTE/calls/SMS, Wi-Fi, Bluetooth, GPS, audio, camera and
-torch, HW video decode/encode, sensors, battery/charger, thermal, fingerprint, microSD, zram);
-the tree reproduces the rig's files byte for byte where the rig's bytes are reproducible.
+stock rev 28's `kpoc_charger` + `libshowlogo` in `system_ext` for power-off charging, and measured
+fixups of RS4 blobs (`extract-files.py`).
 
 ```
 repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
 # + the local manifest from github.com/riza220201/itel_rs4_PixelOS (branch seventeen of our repos)
 . build/envsetup.sh
-breakfast S666LN            # = lunch custom_S666LN-cp2a-userdebug
+breakfast S666LN            # = lunch custom_S666LN-cp2a-userdebug (or -user for release signing)
 m pixelos
 ```
 
-Status (2026-12-01): **PixelOS builds** from this branch (`PixelOS_S666LN-17.0-20261201-0146`, userdebug,
-unsigned test build); its kernel, DTB, DTBO and all 297 modules were checked byte for byte against the
-kernel package. **It has not been booted yet**: the rig, not this tree, is what ran on the phone.
+Status (2026-12-02): **PixelOS 17 boots and runs on hardware** from this branch (`custom_S666LN-cp2a-user`,
+release-signed, Enforcing, AVB verification enabled with `verifiedbootstate=green` and
+`vendor_dlkm-verity`). Proven on the device on `6.12.119` LTS (`284` modules loaded at cold boot,
+`0` restarting services): display/120 Hz, Mesa 27 Panfrost GL/Vulkan, touch + double-tap-to-wake,
+LTE/calls/SMS, Bluetooth, GPS, stereo FourSemi FS1599 audio, rear `hi5022q` + front `gc08a8` cameras,
+torch, HW video decode/encode (AIDL Codec2), 20 sensors, 32 thermal zones + `thermal_core`, battery/charger,
+Goodix fingerprint, microSD, zram, and `reboot-mode` recovery/bootloader round-trips. Build 11
+packages the `wpa_supplicant` `setuid`/`setgid` SELinux capability fix (proven live on Build 10) and
+`kpoc_charger` in `system_ext` (built and artifact-verified; charger-mode runtime awaits hardware testing).
 
 ## Device
 
@@ -88,12 +93,12 @@ kernel package. **It has not been booted yet**: the rig, not this tree, is what 
 
 ## Status, stated plainly rather than optimistically
 
-AICP w16.2 (`aicp_S666LN-bp4a-userdebug`) **builds clean through both in-build
-gates**, and a symbol-level check of the built vendor image finds nothing
-unresolved (below). **Nothing on this branch has been booted on hardware yet.**
-Wherever this README says something works on Android 16 it means "builds and
-links"; where something was proven on a phone, it names the branch it was proven
-on.
+- **Branch `seventeen` (PixelOS 17, Android 17, 6.12.119 LTS):** booted and verified on hardware
+  (see above). Items newly packaged in Build 11 (`kpoc_charger` power-off charging) are marked as
+  built/artifact-verified until tested on hardware.
+- **Lower sections of this README:** carried forward from the `lineage-23.2` (Android 16) bring-up
+  that `seventeen` branched from; they document Route L, the build gates, and the Android 12 vendor
+  ABI work in detail.
 
 ## Layout
 
@@ -254,14 +259,14 @@ runtime. That is what the first boot is for.
 
 ## Kernel
 
-Branch `seventeen`: the kernel is the vanilla 6.12 build of the kernel project, committed in
-`device_itel_S666LN-kernel`'s `prebuilt/` by `import-kernel.sh`, which refuses a root (KSU)
-build, a zram/zsmalloc pair from another build (`MODULE_SIG_PROTECT`), or any module set that
-fails `kmi-gate.py`. There is no from-source fallback on this branch (`kernel/itel/S666LN` is
-the 5.10 fork; it is kept only for the userspace headers step). `kmi-gate.py` replaces the 5.10
-`module_layout` gate: 6.12 has no such symbol, so every import of every module (including the
-long-name `__version_ext_*` records) is resolved against `vmlinux.symvers` and the other
-modules' exports, at import time and again in every build.
+Branch `seventeen`: the kernel is the vanilla `6.12.119` LTS build (`KMI_GENERATION=7`) of the
+kernel project, committed in `device_itel_S666LN-kernel`'s `prebuilt/` by `import-kernel.sh`, which
+refuses a root (KSU) build, a zram/zsmalloc pair from another build (`MODULE_SIG_PROTECT`), or any
+module set that fails `kmi-gate.py`. There is no from-source fallback on this branch
+(`kernel/itel/S666LN` is the 5.10 fork; it is kept only for the userspace headers step).
+`kmi-gate.py` replaces the 5.10 `module_layout` gate: 6.12 has no such symbol, so every import of
+every module (including the long-name `__version_ext_*` records) is resolved against
+`vmlinux.symvers` and the other modules' exports, at import time and again in every build.
 
 ## GPU: Mali r54p1
 
