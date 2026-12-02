@@ -107,25 +107,16 @@ BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
 # vendor_dlkm); the MediaTek and RS4 modules are built from source (with the RS4
 # 5.10 camera sensor drivers binary-grafted into imgsensor_isp6s.ko).
 #
-# TARGET_KERNEL_SOURCE stays only because kernel.mk generates the userspace kernel
-# headers from it (generated_kernel_includes runs headers_install even with a
-# forced prebuilt). The TARGET_KERNEL_CONFIG / clang / cross-compile settings below
-# are what kernel.mk wants present to accept that source; nothing is compiled.
+# TARGET_KERNEL_SOURCE points at our 6.12.119 LTS kernel + MediaTek/RS4 module
+# source tree (kernel_itel_S666LN, branch seventeen) so Soong's
+# generated_kernel_includes produces matching 6.12 UAPI headers via
+# headers_install. TARGET_KERNEL_CLANG_VERSION / TARGET_KERNEL_CLANG_PATH are
+# deliberately left unset so BoardConfigKernel.mk picks the ROM's default AOSP
+# host Clang (LLVM=1 LLVM_IAS=1) instead of the 5.10-era clang-r416183b.
 TARGET_KERNEL_PACKAGE := device/itel/S666LN-kernel
 TARGET_KERNEL_SOURCE := kernel/itel/S666LN
 TARGET_KERNEL_CONFIG := s666ln_defconfig
 TARGET_KERNEL_CLANG_COMPILE := true
-TARGET_KERNEL_CLANG_VERSION := r416183b
-
-# Carried from the 5.10 branches, where these decided whether a from-source build
-# kept the KMI (git history has the whole story). Here they only have to satisfy
-# kernel.mk for the headers step: r416183b is in LineageOS's manifest snippet
-# (prebuilts/clang/kernel/linux-x86/clang-r416183b, present in the PixelOS tree).
-TARGET_KERNEL_NO_GCC := false
-TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-gnu-
-# '=' on purpose: BUILD_TOP is not defined yet when BoardConfig.mk is parsed, so ':='
-# would bake in /prebuilts/clang/... at the filesystem root ("clang: not found").
-TARGET_KERNEL_CLANG_PATH = $(BUILD_TOP)/prebuilts/clang/kernel/linux-x86/clang-r416183b
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_HEADER_ARCH := arm64
 
@@ -144,9 +135,10 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 KMI_VENDOR_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_dlkm
 KMI_RAMDISK_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_boot
 
-# THE KERNEL IS IMPORTED, BY DESIGN, and there is no from-source fallback on this
-# branch: kernel/itel/S666LN is the 5.10 GKI fork, which cannot load a single 6.12
-# module. A missing or partial import stops the build.
+# THE KERNEL IS IMPORTED, BY DESIGN, and there is no in-tree kernel.mk compile
+# fallback on this branch: the shipping 6.12.119 kernel and signed zram modules
+# are built and KMI-gated with Kleaf, then imported into device/itel/S666LN-kernel.
+# A missing or partial import stops the build.
 S666LN_KERNEL_PREBUILT := $(TARGET_KERNEL_PACKAGE)/prebuilt
 S666LN_KERNEL_IMPORT := $(addprefix $(S666LN_KERNEL_PREBUILT)/,Image.gz vmlinux.symvers IMPORTED)
 S666LN_KERNEL_PRESENT := $(wildcard $(S666LN_KERNEL_IMPORT))
