@@ -98,13 +98,14 @@ BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
 
-# Kernel — 6.12 (android16-6.12, KMI generation 5), IMPORTED, never compiled here.
+# Kernel — 6.12 LTS (android16-6.12-lts, KMI generation 7), IMPORTED, never compiled here.
 #
 # Branch seventeen ships the vanilla build of the kernel project (itel-rs4-kernel,
-# branch 6.12, Kleaf + Neutron clang), imported into the kernel package by
-# import-kernel.sh, which gates it against both module sets first. The module sets,
-# DTB and DTBO in the kernel package are the ones booted on the phone (probe 16
-# first stage + the gz3 vendor_dlkm); the MediaTek modules are built from source.
+# Kleaf + Neutron clang), imported into the kernel package by import-kernel.sh,
+# which gates it against both module sets first. The module sets, DTB and DTBO in
+# the kernel package are the ones booted on the phone (6.12.119 first stage +
+# vendor_dlkm); the MediaTek and RS4 modules are built from source (with the RS4
+# 5.10 camera sensor drivers binary-grafted into imgsensor_isp6s.ko).
 #
 # TARGET_KERNEL_SOURCE stays only because kernel.mk generates the userspace kernel
 # headers from it (generated_kernel_includes runs headers_install even with a
@@ -139,7 +140,7 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 # loop. The build itself never fails on it, which is why the gate exists. 6.12 has
 # no module_layout symbol: kmi-gate.py resolves every import of every module
 # (6.12's long-name __version_ext_* records included) against vmlinux.symvers and
-# the other modules' exports, and checks each vermagic is 6.12.38-*.
+# the other modules' exports, and checks each vermagic is 6.12.119-*.
 KMI_VENDOR_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_dlkm
 KMI_RAMDISK_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_boot
 
@@ -171,9 +172,9 @@ BOARD_DO_NOT_STRIP_RECOVERY_MODULES := true
 
 # Kernel modules. _LOAD is mandatory: if left unset the build defaults it to the
 # FULL module list, and neither partition loads all of what it carries
-# (seventeen: vendor_dlkm ships 98 and loads 73, the rest load from vendor rc
-# triggers; vendor_boot ships and loads 199). Orders are the ones booted on the
-# phone (probe 16, gz3).
+# (seventeen: vendor_dlkm ships 97 and loads 73, the rest load from vendor rc
+# triggers; vendor_boot ships and loads 188). Orders are the ones booted on the
+# phone.
 #
 # That paragraph was written on 2026-08-04. The assignments below were not, and
 # for two days the tree documented the trap directly above the code falling into

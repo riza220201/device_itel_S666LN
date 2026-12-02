@@ -191,8 +191,8 @@ PRODUCT_PACKAGES += \
 
 # --- seventeen: VINTF kernel requirements -----------------------------------------
 # Device FCM level 7 or higher may not state a kernel level in the manifest (assemble_vintf), and
-# libvintf then reads it from a GKI release string (6.12.38-android16-...) or falls back to the
-# device level, which has no 6.12 entry. This kernel's release is 6.12.38-Ujang-X-Hinojoburi. The
+# libvintf then reads it from a GKI release string (6.12.119-android16-...) or falls back to the
+# device level, which has no 6.12 entry. This kernel's release is 6.12.119-Ujang-X-Hinojoburi. The
 # switch only drops --kernel from the build/OTA compatibility checks (nothing checks it on device);
 # the kernel's real gate is kmi-gate.py.
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false

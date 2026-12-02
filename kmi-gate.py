@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KMI gate for the 6.12 kernel (android16-6.12, KMI generation 5).
+"""KMI gate for the 6.12 kernel (android16-6.12-lts, KMI generation 7).
 
     kmi-gate.py <vmlinux.symvers> <modules dir> [--loaded <modules dir>] [--release <prefix>]
 
@@ -9,7 +9,7 @@ records (__versions, and 6.12's __version_ext_crcs/__version_ext_names for long
 names) to the same CRC, either from the kernel (vmlinux.symvers) or from an
 export of another module in the same set or in --loaded (the first stage, when
 the set is vendor_dlkm). Every name in modules.load / modules.load.recovery must
-exist, and every module's vermagic must start with --release (default 6.12.38-).
+exist, and every module's vermagic must start with --release (default 6.12.119-).
 
 Why this replaced the 5.10 gate (kmi-check.py): 6.12 has no module_layout
 symbol to compare, and its modversions keep long symbol names outside
@@ -85,7 +85,7 @@ def load_set(mdir):
 
 def main():
     args = sys.argv[1:]
-    loaded_dir, release = None, '6.12.38-'
+    loaded_dir, release = None, '6.12.119-'
     if '--loaded' in args:
         i = args.index('--loaded'); loaded_dir = args[i + 1]; del args[i:i + 2]
     if '--release' in args:
