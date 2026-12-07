@@ -143,7 +143,7 @@ S666LN_KERNEL_PREBUILT := $(TARGET_KERNEL_PACKAGE)/prebuilt
 S666LN_KERNEL_IMPORT := $(addprefix $(S666LN_KERNEL_PREBUILT)/,Image.gz vmlinux.symvers IMPORTED)
 S666LN_KERNEL_PRESENT := $(wildcard $(S666LN_KERNEL_IMPORT))
 ifneq ($(words $(S666LN_KERNEL_PRESENT)),3)
-    $(error S666LN: no complete 6.12 kernel import in $(S666LN_KERNEL_PREBUILT) (missing: $(filter-out $(S666LN_KERNEL_PRESENT),$(S666LN_KERNEL_IMPORT))). Run device/itel/S666LN/import-kernel.sh <vanilla build outputs> and commit the kernel package)
+    $(error S666LN: no complete 6.12 kernel import in $(S666LN_KERNEL_PREBUILT) (missing: $(filter-out $(S666LN_KERNEL_PRESENT),$(S666LN_KERNEL_IMPORT))). Run device/itel/S666LN/import-kernel.sh <vanilla build outputs> <public source @ commit> and commit the kernel package)
 endif
 TARGET_PREBUILT_KERNEL := $(S666LN_KERNEL_PREBUILT)/Image.gz
 # Required: without it kernel.mk compiles TARGET_KERNEL_SOURCE (FULL_KERNEL_BUILD
