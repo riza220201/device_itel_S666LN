@@ -2426,5 +2426,6 @@ vendor/lib/egl/egl.cfg
 # whose vivo system carries one, worked). The policy is device/mediatek/sepolicy_vndr's kpoc_charger
 # (file_contexts already cover system_ext); the rc is rootdir/etc/kpoc_charger.rc; the A17 platform
 # libraries it needs (libsuspend, libdrm, health-V1-ndk, libhidltransport) are PRODUCT_PACKAGES.
+# libshowlogo gets a 2-byte fixup (extract-files.py): its charging-screen layout follows the brand.
 -system/bin/kpoc_charger:system_ext/bin/kpoc_charger|6dacda5df652c27cff9cfe9dc4f3f7a803cbb312
--system/lib64/libshowlogo.so:system_ext/lib64/libshowlogo.so|b7b1e481aaf622ce2560a575b272da5f1239f518
+-system/lib64/libshowlogo.so:system_ext/lib64/libshowlogo.so|b7b1e481aaf622ce2560a575b272da5f1239f518|614f5541c8500795f4b55852e6366b8b4aef06d7

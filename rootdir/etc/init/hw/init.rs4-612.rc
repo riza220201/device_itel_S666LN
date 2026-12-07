@@ -29,5 +29,8 @@ service vendor.fp_set_ic /vendor/bin/fp_set_ic
     disabled
     oneshot
 
-on property:vendor.all.modules.ready=1
+# Normal boot only: exec_start blocks init until it exits (it waits up to 30 s for /dev/tran_fp),
+# and init.insmod.sh sets vendor.all.modules.ready in charger mode too, where kpoc_charger.rc
+# starts the charging screen on the same property.
+on property:ro.bootmode=normal && property:vendor.all.modules.ready=1
     exec_start vendor.fp_set_ic

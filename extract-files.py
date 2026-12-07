@@ -1063,6 +1063,17 @@ SEVENTEEN_FIXUPS = [
      .call(patch_bytes(0xbf50, bytes.fromhex('d5f5ff34'), bytes.fromhex('d5f5ff35')), need_tmp_dir=False)
      .call(sha256_is('e709384d7d02a4d50b861a4e3b697ab072fe78cb607d9d557a935c529f8855d5'),
            need_tmp_dir=False)),
+    # Charger mode: Transsion's libshowlogo picks the rects of its 720*1612 charging screen by
+    # ro.product.system.brand: "TECNO", "Infinix", exactly "Itel" (stock's value), or else a generic
+    # set. A ROM identity's brand ("google") got the generic rects over the logo partition's itel
+    # images: a zigzag percentage, the fill outside the battery. `cmp w8, #0` (the "Itel" compare,
+    # after the TECNO/Infinix ones) -> `cmp w8, w8`: the itel rects whatever the brand. Its flags
+    # feed only that branch's csel/cset. Proven live 2026-12-08 (kpoc_charger with this library,
+    # brand google: correct frame, percentage == battery capacity).
+    ('system_ext/lib64/libshowlogo.so', blob_fixup()
+     .call(patch_bytes(0x10144, bytes.fromhex('1f010071'), bytes.fromhex('1f01086b')), need_tmp_dir=False)
+     .call(sha256_is('cf16c855692b65e9dc17c0013ea190f642a8e46e1b659fdfdcd7f1fb4887d69c'),
+           need_tmp_dir=False)),
 ]
 blob_fixups = per_file(blob_fixups, SEVENTEEN_FIXUPS)
 
