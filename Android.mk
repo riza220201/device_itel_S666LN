@@ -34,12 +34,21 @@ S666LN_KMI_STAMP := $(PRODUCT_OUT)/kmi_verified.stamp
 # would expand at rule-execution time to whatever was included last.
 S666LN_KMI_SCRIPT := $(LOCAL_PATH)/kmi-gate.py
 
-$(S666LN_KMI_STAMP): $(TARGET_PREBUILT_KERNEL) $(KMI_SYMVERS) $(S666LN_KMI_SCRIPT) \
+# Every vermagic must carry the imported kernel's release (e.g. "6.12.121-"), read from
+# the import record instead of a version written down here (a stale default would fail
+# every module of the next kernel, or pass the wrong ones).
+S666LN_KMI_RELEASE := $(shell sed -n 's/^kernel: *Linux version \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)-.*/\1-/p' $(S666LN_KERNEL_PREBUILT)/IMPORTED)
+ifeq ($(S666LN_KMI_RELEASE),)
+$(error KMI gate: no "kernel: Linux version X.Y.Z-..." line in $(S666LN_KERNEL_PREBUILT)/IMPORTED)
+endif
+
+$(S666LN_KMI_STAMP): $(TARGET_PREBUILT_KERNEL) $(KMI_SYMVERS) $(S666LN_KMI_SCRIPT) $(S666LN_KERNEL_PREBUILT)/IMPORTED \
         $(wildcard $(KMI_VENDOR_MODULES_DIR)/*) $(wildcard $(KMI_RAMDISK_MODULES_DIR)/*)
 	@echo "----- Verifying KMI: kernel package modules vs the imported 6.12 kernel -----"
-	$(hide) python3 $(S666LN_KMI_SCRIPT) $(KMI_SYMVERS) $(KMI_RAMDISK_MODULES_DIR)
+	$(hide) python3 $(S666LN_KMI_SCRIPT) $(KMI_SYMVERS) $(KMI_RAMDISK_MODULES_DIR) \
+	    --release $(S666LN_KMI_RELEASE)
 	$(hide) python3 $(S666LN_KMI_SCRIPT) $(KMI_SYMVERS) $(KMI_VENDOR_MODULES_DIR) \
-	    --loaded $(KMI_RAMDISK_MODULES_DIR)
+	    --loaded $(KMI_RAMDISK_MODULES_DIR) --release $(S666LN_KMI_RELEASE)
 	$(hide) mkdir -p $(dir $@) && touch $@
 
 # Hooking this to droidcore alone was useless: `mka bacon` never builds

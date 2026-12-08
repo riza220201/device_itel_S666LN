@@ -72,9 +72,9 @@ done
 # Stage the zram pair first, so the gate sees the vendor_dlkm that will ship.
 cp -f "${SRC}/zram.ko" "${SRC}/zsmalloc.ko" "${VDLKM}/"
 
-python3 "${MY_DIR}/kmi-gate.py" "${SRC}/vmlinux.symvers" "${VBOOT}" \
+python3 "${MY_DIR}/kmi-gate.py" "${SRC}/vmlinux.symvers" "${VBOOT}" --release "${RELEASE%%-*}-" \
     || { echo "!! KMI gate FAILED for vendor_boot -- refusing to import" >&2; exit 1; }
-python3 "${MY_DIR}/kmi-gate.py" "${SRC}/vmlinux.symvers" "${VDLKM}" --loaded "${VBOOT}" \
+python3 "${MY_DIR}/kmi-gate.py" "${SRC}/vmlinux.symvers" "${VDLKM}" --loaded "${VBOOT}" --release "${RELEASE%%-*}-" \
     || { echo "!! KMI gate FAILED for vendor_dlkm -- refusing to import" >&2; exit 1; }
 
 mkdir -p "${DEST}"

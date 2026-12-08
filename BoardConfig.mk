@@ -103,11 +103,11 @@ BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
 # Branch seventeen ships the vanilla build of the kernel project (itel-rs4-kernel,
 # Kleaf + Neutron clang), imported into the kernel package by import-kernel.sh,
 # which gates it against both module sets first. The module sets, DTB and DTBO in
-# the kernel package are the ones booted on the phone (6.12.119 first stage +
+# the kernel package are the ones booted on the phone (6.12 LTS first stage +
 # vendor_dlkm); the MediaTek and RS4 modules are built from source (with the RS4
 # 5.10 camera sensor drivers binary-grafted into imgsensor_isp6s.ko).
 #
-# TARGET_KERNEL_SOURCE points at our 6.12.119 LTS kernel + MediaTek/RS4 module
+# TARGET_KERNEL_SOURCE points at our 6.12 LTS kernel + MediaTek/RS4 module
 # source tree (kernel_itel_S666LN, branch seventeen) so Soong's
 # generated_kernel_includes produces matching 6.12 UAPI headers via
 # headers_install. TARGET_KERNEL_CLANG_VERSION / TARGET_KERNEL_CLANG_PATH are
@@ -131,12 +131,13 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 # loop. The build itself never fails on it, which is why the gate exists. 6.12 has
 # no module_layout symbol: kmi-gate.py resolves every import of every module
 # (6.12's long-name __version_ext_* records included) against vmlinux.symvers and
-# the other modules' exports, and checks each vermagic is 6.12.119-*.
+# the other modules' exports, and checks each vermagic carries the imported kernel's
+# release (Android.mk reads it from prebuilt/IMPORTED; 6.12.121-* since 12-08).
 KMI_VENDOR_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_dlkm
 KMI_RAMDISK_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_boot
 
 # THE KERNEL IS IMPORTED, BY DESIGN, and there is no in-tree kernel.mk compile
-# fallback on this branch: the shipping 6.12.119 kernel and signed zram modules
+# fallback on this branch: the shipping 6.12 LTS kernel and signed zram modules
 # are built and KMI-gated with Kleaf, then imported into device/itel/S666LN-kernel.
 # A missing or partial import stops the build.
 S666LN_KERNEL_PREBUILT := $(TARGET_KERNEL_PACKAGE)/prebuilt

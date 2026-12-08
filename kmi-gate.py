@@ -9,7 +9,8 @@ records (__versions, and 6.12's __version_ext_crcs/__version_ext_names for long
 names) to the same CRC, either from the kernel (vmlinux.symvers) or from an
 export of another module in the same set or in --loaded (the first stage, when
 the set is vendor_dlkm). Every name in modules.load / modules.load.recovery must
-exist, and every module's vermagic must start with --release (default 6.12.119-).
+exist, and every module's vermagic must start with --release (the build passes the imported kernel's,
+read from prebuilt/IMPORTED; the default 6.12.119- is only a fallback for manual runs).
 
 Why this replaced the 5.10 gate (kmi-check.py): 6.12 has no module_layout
 symbol to compare, and its modversions keep long symbol names outside
