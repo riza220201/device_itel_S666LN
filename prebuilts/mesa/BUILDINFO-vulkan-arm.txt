@@ -1,0 +1,15 @@
+variant      system
+source       mesa-mobile mm/p0-27 (commit below)
+commit       12371c8133fce7ced10a49c220668ce3b19d9815 (mm/p0-27)
+tree         155e0e253bdf43ed221b52fbcb857d188320bb5f
+b_ndebug     true
+toolchain    Android (14054515, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
+opt          OPT=1 c:[-mcpu=cortex-a55 -flto=thin -fsplit-lto-unit] link:[-fuse-ld=lld -flto=thin -mcpu=cortex-a55 -Wl,--thinlto-jobs=10]
+built        2026-12-08T09:41:43Z
+devlibs from google/frankel/frankel:16/BD1A.250702.001/13724644:user/release-keys aicp_S666LN_w-21.2-UNOFFICIAL-20261116 
+abi          arm (armv7a-linux-androideabi31)
+e72ab8987590d3aa261fe38d701e68f8ee7dabe3a6bb62910b2b30c99d6c5731  libEGL_mesa.so  NEEDED: libc++.so libgallium_dri.so libhardware.so liblog.so libsync.so libnativewindow.so android.hardware.graphics.mapper@4.0.so libgralloctypes.so libhidlbase.so libutils.so libbinder_ndk.so libm.so libdl.so libc.so 
+7d4dbed8ec2e4a57c12d8ec9b919b1a7519e56ec02056199e32c5c7e190c3490  libgallium_dri.so  NEEDED: libc++.so libm.so liblog.so libsync.so libdl.so libc.so 
+27802cec8d16248e3c36e782c00db5ff2ed4adc1a6e03a1ddc1a2dda65398b2f  libGLESv1_CM_mesa.so  NEEDED: libgallium_dri.so libc.so 
+e82779dcbd0db978a746b85073356ef83b9123e5dd9351babee4155493358e08  libGLESv2_mesa.so  NEEDED: libgallium_dri.so libc.so 
+c4e86e9f413a629cfdfb82a2edcae769f7597e4805b03e32753b3de60b74de9f  vulkan.panvk.so  NEEDED: libc++.so libm.so libhardware.so liblog.so libsync.so libnativewindow.so android.hardware.graphics.mapper@4.0.so libgralloctypes.so libhidlbase.so libutils.so libbinder_ndk.so libdl.so libc.so 

@@ -191,6 +191,9 @@ genfscon sysfs /kernel/gpu/gpu_governor           u:object_r:sysfs_gpu:s0
 genfscon sysfs /kernel/gpu/gpu_max_clock          u:object_r:sysfs_gpu:s0
 genfscon sysfs /kernel/gpu/gpu_min_clock          u:object_r:sysfs_gpu:s0
 genfscon sysfs /kernel/gpu/gpu_model              u:object_r:sysfs_gpu:s0
+# 6.12 ged also serves gpu_tmu (GPU temperature, DevCheck reads it); gpu_busy_orig is covered
+# by the gpu_busy prefix.
+genfscon sysfs /kernel/gpu/gpu_tmu                u:object_r:sysfs_gpu:s0
 
 # seventeen (6.12): FT8057S gesture nodes (focaltech_gesture.c)
 genfscon proc /gesture_function u:object_r:proc_tp_gesture:s0

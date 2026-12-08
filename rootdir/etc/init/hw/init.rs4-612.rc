@@ -14,6 +14,20 @@ on post-fs-data
 # persist.vendor.rs4.dt2w 0 turns it off (no Settings toggle on this build yet).
 on boot
     write /proc/gesture_function cc1
+    # The GPU clock for apps without root (DevCheck, game overlays): ged.ko (first stage) makes
+    # /sys/kernel/gpu with KOBJ_ATTR_RO = 0440 root, so apps got EACCES whatever SELinux allows
+    # (genfs_contexts labels the files sysfs_gpu). Proven live 2026-12-08 on Build 12: chmod as
+    # below + gpu_tmu relabelled -> DevCheck shows the clock (operator).
+    chmod 0444 /sys/kernel/gpu/gpu_available_governor
+    chmod 0444 /sys/kernel/gpu/gpu_busy
+    chmod 0444 /sys/kernel/gpu/gpu_busy_orig
+    chmod 0444 /sys/kernel/gpu/gpu_clock
+    chmod 0444 /sys/kernel/gpu/gpu_freq_table
+    chmod 0444 /sys/kernel/gpu/gpu_governor
+    chmod 0444 /sys/kernel/gpu/gpu_model
+    chmod 0444 /sys/kernel/gpu/gpu_tmu
+    chmod 0644 /sys/kernel/gpu/gpu_max_clock
+    chmod 0644 /sys/kernel/gpu/gpu_min_clock
 
 on property:persist.vendor.rs4.dt2w=0
     write /proc/gesture_function cc2

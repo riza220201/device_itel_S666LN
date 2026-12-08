@@ -5,6 +5,9 @@
 // NDEBUG=true, OPT=1 ThinLTO, AOSP clang 21, -mcpu=cortex-a55), one build per ABI; commit, toolchain
 // and per-output sha256 / DT_NEEDED in BUILDINFO-arm64.txt and BUILDINFO-arm.txt. These are the
 // exact files every 6.12 feature was verified with (/data/vendor/mesa612 on the phone).
+// vulkan.panvk.so (both ABIs) is newer: mm/p0-27 12371c81 = 78ddb8e9 + the v9 gl_Layer / gl_ViewportIndex
+// temporary lookup fix (every vk_meta graphics copy segfaulted in lower_gl_pos_layer_writes: Flutter /
+// Impeller apps, ANGLE). Same recipe; BUILDINFO-vulkan-arm64.txt / -arm.txt. The GL files are unchanged.
 //
 // Layout = what the Android loaders look for. EGL: /vendor/lib{,64}/egl/lib{EGL,GLESv1_CM,GLESv2}_mesa.so
 // (ro.hardware.egl=mesa); the gallium megadriver sits beside them, which the sphal namespace searches
