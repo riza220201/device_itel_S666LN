@@ -1,14 +1,14 @@
 // Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the Mali kbase driver. Branch seventeen:
-// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at 78ddb8e9 (upstream main + our kbase / v9 work,
+// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at 38b75c8f (upstream main + our kbase / v9 work,
 // Kraid off), with the AIMapper (stable-C IMapper 5) transport in u_gralloc, which the HOT 60 Pro+
 // 6.12 gralloc on this vendor needs. Built by mesa-mobile's tools/build.sh (VARIANT=system,
 // NDEBUG=true, OPT=1 ThinLTO, AOSP clang 21, -mcpu=cortex-a55), one build per ABI; commit, toolchain
-// and per-output sha256 / DT_NEEDED in BUILDINFO-arm64.txt and BUILDINFO-arm.txt. These are the
-// exact files every 6.12 feature was verified with (/data/vendor/mesa612 on the phone).
-// vulkan.panvk.so (both ABIs) is newer: mm/p0-27 12371c81 = 78ddb8e9 + the v9 gl_Layer / gl_ViewportIndex
-// temporary lookup fix (every vk_meta graphics copy segfaulted in lower_gl_pos_layer_writes: Flutter /
-// Impeller apps, ANGLE). Same recipe; BUILDINFO-vulkan-arm64.txt / -arm.txt. The GL files are unchanged.
-//
+// and per-output sha256 / DT_NEEDED in BUILDINFO-arm64.txt and BUILDINFO-arm.txt.
+// Since 78ddb8e9 (the build every 6.12 feature was verified with): 12371c81 the v9 gl_Layer temporary
+// lookup (vk_meta graphics copies segfaulted: Flutter/Impeller and ANGLE apps), 96c4618b driconf
+// gles_relaxed_draw_buffers + Bully: Anniversary Edition's entry, 38b75c8f Vulkan 1.4 on v9 with the
+// v9 timestamps on by default.
+
 // Layout = what the Android loaders look for. EGL: /vendor/lib{,64}/egl/lib{EGL,GLESv1_CM,GLESv2}_mesa.so
 // (ro.hardware.egl=mesa); the gallium megadriver sits beside them, which the sphal namespace searches
 // (/vendor/${LIB}/egl) and AOSP labels same_process_hal_file. Vulkan: /vendor/lib{,64}/hw/vulkan.panvk.so

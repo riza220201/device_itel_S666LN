@@ -1,15 +1,15 @@
 variant      system
-source       /mnt/Data/mesa-mobile/mesa27
-commit       78ddb8e9d2e9b2c84569791b001ed28543c9c7e1 (mm/p0-27)
-tree         9db9c269cf14de5b69e9dd9b9ef6bdc4e89922b2
+source       mesa-mobile mm/p0-27 (commit below)
+commit       38b75c8f4c628b1c1eba67b80e72d2f211431e0b (mm/p0-27)
+tree         6f352e8e797f6324d831291fc108e2e1c2f0620d
 b_ndebug     true
 toolchain    Android (14054515, +pgo, +bolt, +lto, +mlgo, based on r563880c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 5e96669f06077099aa41290cdb4c5e6fa0f59349)
 opt          OPT=1 c:[-mcpu=cortex-a55 -flto=thin -fsplit-lto-unit] link:[-fuse-ld=lld -flto=thin -mcpu=cortex-a55 -Wl,--thinlto-jobs=10]
-built        2026-11-25T02:41:43Z
+built        2026-12-08T11:19:13Z
 devlibs from google/frankel/frankel:16/BD1A.250702.001/13724644:user/release-keys aicp_S666LN_w-21.2-UNOFFICIAL-20261116 
 abi          arm64 (aarch64-linux-android31)
-7bec216bb4ac4897faf73fb700d0126ab49827ee977d2adb71c79188d1441455  libEGL_mesa.so  NEEDED: libc++.so libgallium_dri.so libhardware.so liblog.so libsync.so libnativewindow.so android.hardware.graphics.mapper@4.0.so libgralloctypes.so libhidlbase.so libutils.so libbinder_ndk.so libm.so libdl.so libc.so 
-7b374e7d5963c4bbecdd46adb1f3b23d28507e35a55fb25b2ca8b310fa30fd25  libgallium_dri.so  NEEDED: libc++.so libm.so liblog.so libsync.so libdl.so libc.so 
+ebd7fda0e3c442659312f0f485c3efaf31586de4d8bc943f9bdcc65a725d64b3  libEGL_mesa.so  NEEDED: libc++.so libgallium_dri.so libhardware.so liblog.so libsync.so libnativewindow.so android.hardware.graphics.mapper@4.0.so libgralloctypes.so libhidlbase.so libutils.so libbinder_ndk.so libm.so libdl.so libc.so 
+5e100c3d75252730c6d13fa500abedf546538d09980d1a693030eac3896dc60b  libgallium_dri.so  NEEDED: libc++.so libm.so liblog.so libsync.so libdl.so libc.so 
 78cf17c59592323c69cf1c5daf517caaed949d28334e34078c8391f5def23186  libGLESv1_CM_mesa.so  NEEDED: libgallium_dri.so libc.so 
 262517ab392c5b3af516f9d8596661cbe18871b7245cd9868bacdc9af3226494  libGLESv2_mesa.so  NEEDED: libgallium_dri.so libc.so 
-8bc6aee984bac881b3186994920eb0e0aa569a4dd04288abd7339def79711aed  vulkan.panvk.so  NEEDED: libc++.so libm.so libhardware.so liblog.so libsync.so libnativewindow.so android.hardware.graphics.mapper@4.0.so libgralloctypes.so libhidlbase.so libutils.so libbinder_ndk.so libdl.so libc.so 
+bdfebd104c3a117c6e46b17f5f2945094fb8472d137ebfd7dbbb69fa829c6f02  vulkan.panvk.so  NEEDED: libc++.so libm.so libhardware.so liblog.so libsync.so libnativewindow.so android.hardware.graphics.mapper@4.0.so libgralloctypes.so libhidlbase.so libutils.so libbinder_ndk.so libdl.so libc.so 
