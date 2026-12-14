@@ -1,13 +1,14 @@
 // Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the Mali kbase driver. Branch seventeen:
-// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at 38b75c8f (upstream main + our kbase / v9 work,
+// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at ec3254a1 (upstream main + our kbase / v9 work,
 // Kraid off), with the AIMapper (stable-C IMapper 5) transport in u_gralloc, which the HOT 60 Pro+
 // 6.12 gralloc on this vendor needs. Built by mesa-mobile's tools/build.sh (VARIANT=system,
-// NDEBUG=true, OPT=1 ThinLTO, AOSP clang 21, -mcpu=cortex-a55), one build per ABI; commit, toolchain
-// and per-output sha256 / DT_NEEDED in BUILDINFO-arm64.txt and BUILDINFO-arm.txt.
-// Since 78ddb8e9 (the build every 6.12 feature was verified with): 12371c81 the v9 gl_Layer temporary
-// lookup (vk_meta graphics copies segfaulted: Flutter/Impeller and ANGLE apps), 96c4618b driconf
-// gles_relaxed_draw_buffers + Bully: Anniversary Edition's entry, 38b75c8f Vulkan 1.4 on v9 with the
-// v9 timestamps on by default.
+// NDEBUG=true, OPT=1 LTO=full: full LTO + --lto-O3, AOSP clang 21, -mcpu=cortex-a55), one build per ABI;
+// commit, toolchain and per-output sha256 / DT_NEEDED in BUILDINFO-arm64.txt and BUILDINFO-arm.txt.
+// Since 38b75c8f (Build 14): the PUBG Mobile MSRTT fixes (60d1c72c, 3133048a, db95c5b5) and its driconf
+// entry (cd47ac80); v9 JM draws no longer chained and a batch's vertex/tiler overlapping the previous
+// fragment chain (eaafd79b, be114cc4); busy-BO release (854c0d10); narrow ASTC decode (9a6f0a59); the
+// Valhall shader-compiler series 51cc6341..240e8e4d; no vendor.mesa.* option lookups (a261f102); no
+// render-target preload for whole-destination blits (ec3254a1).
 
 // Layout = what the Android loaders look for. EGL: /vendor/lib{,64}/egl/lib{EGL,GLESv1_CM,GLESv2}_mesa.so
 // (ro.hardware.egl=mesa); the gallium megadriver sits beside them, which the sphal namespace searches
