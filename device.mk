@@ -1379,6 +1379,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 
+# APN table: the stock firmware's (vendor/apn's lists WAP-proxy APNs first for Telkomsel and Indosat;
+# Android connects the first one)
+PRODUCT_PACKAGES += \
+    apns-conf_S666LN
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \

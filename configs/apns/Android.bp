@@ -1,0 +1,16 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// The APN table of the itel RS4 stock firmware (251212V1661, /system/etc/apns-conf.xml) with only its vendor
+// comment line removed (the 3,589 APNs are unchanged), installed as /product/etc/apns-conf.xml in place of
+// vendor/apn's generated table. Plain prebuilt_etc: vendor/apn's xsd rejects 37 of the entries (types
+// such as "wap"/"internet", mvno_type values), which TelephonyProvider accepts.
+//
+
+prebuilt_etc {
+    name: "apns-conf_S666LN",
+    src: "apns-conf.xml",
+    filename: "apns-conf.xml",
+    product_specific: true,
+    overrides: ["apns-conf.xml"],
+}
