@@ -1,0 +1,7 @@
+# System-wide limits for the RS4. On system_ext, so the writes run as init, which platform policy lets write
+# proc_max_map_count; from /vendor they would run as vendor_init, which may not.
+
+# Games hit the kernel's default of 65530 memory maps and die with "Out of memory" at plenty of free RAM: Where Winds Meet
+# crosses it after about a minute and settles at 221,000 (Build 16, 2026-12-19). 1048576 is what desktop distributions use.
+on post-fs
+    write /proc/sys/vm/max_map_count 1048576

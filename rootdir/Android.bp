@@ -20,3 +20,11 @@ sh_binary {
     src: "bin/init.insmod.sh",
     vendor: true,
 }
+
+// Platform-side init file: it needs init's own domain (see the file), so it lives on system_ext, not in /vendor.
+prebuilt_etc {
+    name: "init.rs4-sysctl.rc",
+    src: "etc/init.rs4-sysctl.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}
