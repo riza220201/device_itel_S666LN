@@ -203,8 +203,9 @@ PRODUCT_PACKAGES += \
     fp_set_ic
 
 # Arm gralloc capability tables for HOT 60's AIDL allocator (it aborts without them: "Unable to
-# retrieve GPU capabilities"). gpu/dpu/cam.xml are the rig's: AFBC/AFRC off, the state every 6.12
-# feature was verified in; vpu.xml and dpu_aeu.xml are HOT 60's, from the vendor tree.
+# retrieve GPU capabilities"). gpu/dpu/cam.xml are HOT 60's with compressed YUV
+# (AFBC_YUV, AFBC_FORMAT_Y210) forbidden: with it, c2.mtk.avc.encoder records stripes. RGB stays compressed (AFBC), i.e.
+# everything on screen. vpu.xml and dpu_aeu.xml are HOT 60's, from the vendor tree.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/gralloc/cam.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/cam.xml \
     $(LOCAL_PATH)/configs/gralloc/dpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/dpu.xml \
