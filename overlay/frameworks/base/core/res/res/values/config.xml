@@ -32,6 +32,13 @@
          an overlay, since it stays correct if the density is ever retuned. -->
     <dimen name="rounded_corner_radius">25dp</dimen>
 
+    <!-- Status bar side padding. AOSP's default is 0dp, so the clock sat 14px from the left edge while the
+         icons got SystemUI's 20dp privacy-dot minimum on the right (status bar content Rect(0, 0 - 686, 68)
+         on a 720px panel), and everything jumped 13px sideways when the shade opened. 8dp here and 8dp for
+         ongoing_appops_dot_min_padding (overlay .../SystemUI) give Rect(14, 0 - 706, 68): the same edges as
+         the Quick Settings header. Measured on Build 16, 2026-12-19. -->
+    <dimen name="rounded_corner_content_padding">8dp</dimen>
+
     <!-- Refresh rate. The panel exposes 60 / 90 / 120 Hz (dumpsys display on
          the hardware; 120 is the mode it comes up in). Stock ships NO
          config_defaultPeakRefreshRate override, so this one line is an

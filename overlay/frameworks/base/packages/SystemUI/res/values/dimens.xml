@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Minimum room for the privacy dot at the end of the status bar (AOSP: 20dp). The dot is 6dp wide, so it
+         still fits; see rounded_corner_content_padding in the framework overlay for the whole picture. -->
+    <dimen name="ongoing_appops_dot_min_padding">8dp</dimen>
+</resources>
