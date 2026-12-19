@@ -1,5 +1,5 @@
 // Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the Mali kbase driver. Branch seventeen:
-// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at edebb332 (upstream main + our kbase / v9 work,
+// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at eea88333 (upstream main + our kbase / v9 work,
 // Kraid off), with the AIMapper (stable-C IMapper 5) transport in u_gralloc, which the HOT 60 Pro+
 // 6.12 gralloc on this vendor needs. Built by mesa-mobile's tools/build.sh (VARIANT=system,
 // NDEBUG=true, OPT=1 LTO=full: full LTO + --lto-O3, AOSP clang 21, -mcpu=cortex-a55), one build per ABI;
@@ -12,7 +12,8 @@
 // varying loads (d00f8549); texture destinations never widened (02adf474); CNTFRQ read in 32-bit
 // processes, so 32-bit PanVK also gets the v9 timestamps and Vulkan 1.4 (cf30990b); OpenGL ES 3.2, with geometry
 // and tessellation shaders run as compute (the G57 has no hardware for them), on by default since edebb332:
-// PAN_GL_EMULATED_STAGES=0 (property pan.gl.emulated.stages) goes back to 3.1.
+// PAN_GL_EMULATED_STAGES=0 (property pan.gl.emulated.stages) goes back to 3.1; shaders kept serialized between uses
+// (30736fad, e59dd79a, eea88333), which had cost 13 times the Mali driver's memory per program.
 
 // Layout = what the Android loaders look for. EGL: /vendor/lib{,64}/egl/lib{EGL,GLESv1_CM,GLESv2}_mesa.so
 // (ro.hardware.egl=mesa); the gallium megadriver sits beside them, which the sphal namespace searches
