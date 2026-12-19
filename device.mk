@@ -797,7 +797,7 @@ DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 # configurator role. See overlay-product/.../config.xml for the full reasoning.
 PRODUCT_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-product
 
-# vm.max_map_count for games that need more than 65530 maps (rootdir/etc/init.rs4-sysctl.rc, on system_ext).
+# A higher vm.max_map_count, as a margin (rootdir/etc/init.rs4-sysctl.rc, on system_ext).
 PRODUCT_PACKAGES += \
     init.rs4-sysctl.rc
 
