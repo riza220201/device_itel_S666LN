@@ -665,8 +665,7 @@ ROUTE_L_FIXUPS = [
     #   2  a RAW_SENSOR (format 0x20) 4096x3072 OUTPUT stream configuration, its
     #      min-frame-duration and stall-duration rows;
     #   3  the JPEG (BLOB) maximum at 4096x3072, so the JPEG matches the RAW frame.
-    # No 8192x6144 rows: on this vendor no capture fills them (remosaic and RAW are
-    # mutually exclusive in MTK's scenario table). Rear camera only; the front
+    # 8192x6144: see part 4 below. Rear camera only; the front
     # (GC08A8) has its own constructor and keeps BACKWARD_COMPATIBLE..BURST_CAPTURE.
     # Proven 2026-11-14 with this exact file (cf902179) overlaid on build 16: camera 0
     # reports RAW, Aperture saved a 4096x3072 GRBG DNG (10-bit, black 64, white 1023,
@@ -689,6 +688,14 @@ ROUTE_L_FIXUPS = [
      .call(patch_bytes(0x57ef8, bytes.fromhex('e80300b949f50194880240b9490180521f01096a00040054e0430091e1031f2a0280805245f50194a04301d1'),
                        bytes.fromhex('a04301d1e143009174f50194b40a9452943fa072f40b00f9a04301d1e14300916ef501943a0480520bffff17')), need_tmp_dir=False)
      .call(sha256_is('cf9021796adfc30f7d221a6f04a73be95b6f84f5144b1f4a8627fe516756a67c'),
+           need_tmp_dir=False)
+     # part 4: a second JPEG size, 8192x6144, beside 4096x3072. Only together with the sensor
+     # module that has the unbinned readout (kernel package, s26); alone it enlarges pictures.
+     .call(patch_bytes(0x57aa0, bytes.fromhex('42640c9103feff9063181291c0008052c4068052e603142ae70303aa49fefff029ed2891e90700f9e80300b955f60194680240b9490180521f01096a80250054e0430091e1031f2a0280805251f60194a04301d143f60194e603002a83feffd063502e9104feff9084181291'),
+                       bytes.fromhex('fa0b00f9a04301d1e143009189f6019408008452e80b00f9a04301d1e143009184f6019408008352e80b00f9a04301d1e14300917ff60194ff0b00f9a04301d1e14300917bf60194f60b00f9a04301d1e143009177f60194f40b00f9a04301d1e143009173f6019411000014')), need_tmp_dir=False)
+     .call(patch_bytes(0x57f20, bytes.fromhex('0bff'),
+                       bytes.fromhex('e0fe')), need_tmp_dir=False)
+     .call(sha256_is('7bb736aaa3635ae96fd09802c44a9d6726816e60d5eeb78e199929331579e48f'),
            need_tmp_dir=False)),
 
     # The stock composer generation. Stock's HWC service compiles the composer HAL's

@@ -1,5 +1,5 @@
 //
-// The ROM's camera app (com.riza.cam 2.0.0): one app over the Open Camera 1.57 engine, GPLv3. It replaces Aperture
+// The ROM's camera app (com.riza.cam 2.1.0): one app over the Open Camera 1.57 engine, GPLv3. It replaces Aperture
 // (custom_S666LN.mk sets PRODUCT_NO_CAMERA). Signed with the ROM's own release key.
 //
 
