@@ -350,7 +350,7 @@ PRODUCT_PACKAGES += \
     android.hardware.usb@1.2.vendor \
     android.hardware.usb@1.3.vendor \
     android.hidl.allocator@1.0.vendor \
-    libaudiofoundation.vendor \
+    libaudiofoundation \
     libavservices_minijail.vendor \
     libchrome.vendor \
     libcppbor_external.vendor \
