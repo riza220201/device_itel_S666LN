@@ -62,12 +62,17 @@ stock rev 28's `kpoc_charger` + `libshowlogo` in `system_ext` for power-off char
 fixups of RS4 blobs (`extract-files.py`).
 
 ```
-repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
+repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen-qpr2 --git-lfs
 # + the local manifest from github.com/riza220201/itel_rs4_PixelOS (branch seventeen of our repos)
 . build/envsetup.sh
-breakfast S666LN            # = lunch custom_S666LN-cp2a-userdebug (or -user for release signing)
+breakfast S666LN            # = lunch custom_S666LN-cp4a-userdebug (or -user for release signing)
 m pixelos
 ```
+
+Status (2026-12-25, Build 19): this branch builds **PixelOS 17 QPR2** (`seventeen-qpr2`, release `cp4a`) and runs on the phone with
+kernel 6.12.121 and 291 modules. New since the status below: Mesa `8793cf94`; our own camera app (`prebuilts/camera`, `com.riza.cam`,
+based on Open Camera 1.57, GPLv3) instead of Aperture; 50 MP photos with RAW still correct at 12 MP; itel's video stabiliser. In a
+first comparison in daylight 50 MP showed practically no more detail than 12 MP.
 
 Status (2026-12-02): **PixelOS 17 boots and runs on hardware** from this branch (`custom_S666LN-cp2a-user`,
 release-signed, Enforcing, AVB verification enabled with `verifiedbootstate=green` and
