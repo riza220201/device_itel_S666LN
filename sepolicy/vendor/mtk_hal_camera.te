@@ -93,3 +93,15 @@ dontaudit mtk_hal_camera system_data_file:dir search;
 # means granting every unlabelled system property at once. The camera is fully
 # functional with this denied -- 2 devices, providers @2.4/@2.5/@2.6 registered.
 dontaudit mtk_hal_camera default_prop:file read;
+
+# --- the video stabiliser (Morpho EIS, com.transsion.antivideoMode=1) ---
+#
+# The plug-in draws each frame with GLES inside camerahalserver, so the camera
+# service loads the EGL driver. These are the reads the EGL loader and Mesa make;
+# AOSP gives its own hal_camera_default the first two. Without them the plug-in
+# has no context, every frame fails and the preview freezes. gpu_device itself is
+# granted by device/mediatek/sepolicy_vndr, except for listing the directory.
+get_prop(mtk_hal_camera, graphics_config_prop)
+get_prop(mtk_hal_camera, graphics_config_writable_prop)
+get_prop(mtk_hal_camera, zygote_config_prop)
+allow mtk_hal_camera gpu_device:dir r_dir_perms;
