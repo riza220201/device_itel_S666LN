@@ -698,6 +698,20 @@ ROUTE_L_FIXUPS = [
      .call(sha256_is('7bb736aaa3635ae96fd09802c44a9d6726816e60d5eeb78e199929331579e48f'),
            need_tmp_dir=False)),
 
+    # (4) 50 MP and RAW together. buildStaticInfo publishes the CAPTURE mode's size as active,
+    # pre-correction and pixel array, and the HAL sizes the RAW stream by it. With the 50 MP
+    # sensor module capture is 8192x6144 while a RAW frame stays the binned 4096x3072: a DNG was
+    # three quarters empty. The VIDEO mode's size is right for both cameras (4096x3072 rear,
+    # 3264x2448 front). Only the published value changes; 3A and remosaic read the record itself.
+    # Proven 2026-12-25 on the phone: DNG with four full quadrants, 4096x3072 and 8192x6144
+    # JPEGs of the same scene, front camera, zoom, video, stabiliser.
+    ('vendor/lib64/mt6789/libcam.halsensor.so', blob_fixup()
+     .call(patch_bytes(0x4f3a8, bytes.fromhex('c80e4ef8'), bytes.fromhex('c88e4ef8')), need_tmp_dir=False)
+     .call(patch_bytes(0x4f3b0, bytes.fromhex('a90e4af8'), bytes.fromhex('a98e49f8')), need_tmp_dir=False)
+     .call(patch_bytes(0x4f494, bytes.fromhex('d8920291'), bytes.fromhex('d8720291')), need_tmp_dir=False)
+     .call(patch_bytes(0x4f818, bytes.fromhex('28008052'), bytes.fromhex('48008052')), need_tmp_dir=False)
+     .call(sha256_is('59aad126fcb3e81e40c4ab9741ef4ccc8bceafa23952f2ba841b849e871a9003'), need_tmp_dir=False)),
+
     # The stock composer generation. Stock's HWC service compiles the composer HAL's
     # header-inline code (ComposerClientImpl, ComposerResources() = default) against
     # A12's ComposerResources, which A16 changed: create() allocates 0x70 = 112 B in
