@@ -18,6 +18,11 @@ endif
 include vendor/itel/identity/identity.mk
 endif
 
+# Camera: our own app instead of Aperture (prebuilts/camera). PixelOS's GMS overlay then provides the QR code tile again.
+PRODUCT_NO_CAMERA := true
+PRODUCT_PACKAGES += \
+    RizaCamera
+
 # PixelOS (vendor/custom = PixelOS's vendor/lineage counterpart)
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
