@@ -1143,7 +1143,6 @@ vendor/lib/egl/egl.cfg
 -vendor/lib/libspeech_enh_lib.so
 -vendor/lib/libspeechparser_vendor.so
 -vendor/lib/libtinycompress.so
--vendor/lib/libudf.so
 -vendor/lib/libvcodec_oal.so;DISABLE_CHECKELF
 -vendor/lib/libvcodec_utility_plat.mt6789.so
 -vendor/lib/libvcodec_utility_plat.mt6855.so
@@ -1839,7 +1838,6 @@ vendor/lib/egl/egl.cfg
 -vendor/lib64/libtranslator_utils.so
 -vendor/lib64/libtranssion_forkexecwrap.so
 -vendor/lib64/libtrm.so
--vendor/lib64/libudf.so
 -vendor/lib64/liburee_meta_drmkeyinstall.so
 -vendor/lib64/libvcodec_oal.so;DISABLE_CHECKELF
 -vendor/lib64/libvcodecdrv_header_stub.so
