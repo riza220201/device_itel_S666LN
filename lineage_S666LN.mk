@@ -10,7 +10,7 @@
 include device/itel/S666LN/product_common.mk
 
 # Synkaeon
-SYNK_BUILD_TYPE := Official
+SYNK_BUILD_TYPE ?= Official
 
 # Camera: our own app instead of Aperture (prebuilts/camera)
 PRODUCT_NO_CAMERA := true

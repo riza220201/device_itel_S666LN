@@ -51,7 +51,7 @@ built from source, the HOT 60 Pro+ graphics and media set, Mesa, and the camera.
 
 Synkaeon's own repos are used as they are. What differs from `seventeen`:
 
-- product `lineage_S666LN` with `SYNK_BUILD_TYPE := Official`, itel's own identity and the stock fingerprint;
+- product `lineage_S666LN` with `SYNK_BUILD_TYPE ?= Official`, itel's own identity and the stock fingerprint;
 - `SettingsOverlayS666LN`: the maintainer name in Settings;
 - the stock APN table installs under the ROM's module name `apns-conf.xml`, with `vendor/apn` left out of the Blueprint scan;
 - Mesa `4305b40a`;
