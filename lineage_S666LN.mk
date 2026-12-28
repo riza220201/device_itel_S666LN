@@ -9,9 +9,6 @@
 # untouched: whatever the RS4 needs is in the device, kernel and vendor trees.
 include device/itel/S666LN/product_common.mk
 
-# Synkaeon
-SYNK_BUILD_TYPE ?= Official
-
 # Camera: our own app instead of Aperture (prebuilts/camera)
 PRODUCT_NO_CAMERA := true
 PRODUCT_PACKAGES += \

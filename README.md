@@ -51,7 +51,8 @@ built from source, the HOT 60 Pro+ graphics and media set, Mesa, and the camera.
 
 Synkaeon's own repos are used as they are. What differs from `seventeen`:
 
-- product `lineage_S666LN` with `SYNK_BUILD_TYPE ?= Official`, itel's own identity and the stock fingerprint;
+- product `lineage_S666LN`, itel's own identity and the stock fingerprint. This is an **unofficial** build: the ROM's default
+  `SYNK_BUILD_TYPE` (Unofficial) stays;
 - `SettingsOverlayS666LN`: the maintainer name in Settings;
 - the stock APN table installs under the ROM's module name `apns-conf.xml`, with `vendor/apn` left out of the Blueprint scan;
 - Mesa `4305b40a`;
@@ -62,11 +63,12 @@ repo init -u https://github.com/Synkaeon/manifest -b cnb --git-lfs
 # + a local manifest with this repo, device_itel_S666LN-kernel, kernel_itel_S666LN, vendor_itel_S666LN (branch seventeen),
 #   and LineageOS' hardware/mediatek and device/mediatek/sepolicy_vndr (lineage-24.0)
 . build/envsetup.sh
-lunch lineage_S666LN-cp4a-userdebug
-m synk
+lunch lineage_S666LN-cp4a-user
+m target-files-package otatools
 ```
 
-An Official build also needs Synkaeon's signing keys at `vendor/synkaeon-priv/keys`.
+The build itself uses the AOSP test keys. A release is signed afterwards with the maintainer's own keys
+(`sign_target_files_apks -d <keys>`, then `ota_from_target_files -k <keys>/releasekey`); `m synk` alone gives a test-key zip.
 
 ## Device
 
