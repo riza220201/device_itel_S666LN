@@ -177,7 +177,10 @@ $(S666LN_VDEPS_STAMP): $(S666LN_VDEPS_TF) $(S666LN_VDEPS_SCRIPT)
 	$(hide) $(S666LN_VDEPS_SCRIPT) $(TARGET_OUT_VENDOR) $(TARGET_OUT)
 	$(hide) mkdir -p $(dir $@) && touch $@
 
-bacon: $(S666LN_VDEPS_STAMP)
+# Synkaeon's package goal is `synk` (vendor/lineage/build/tasks/synkaeon.mk), not `bacon`: with no
+# phony of that name kati stops on "writing to readonly directory". Its recipe deletes the
+# target-files directory once the OTA is written; the gate reads the staged /vendor, so that is fine.
+synk: $(S666LN_VDEPS_STAMP)
 
 # 🔴 And the RELEASE path, which is a DIFFERENT target and was not covered.
 #
