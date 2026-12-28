@@ -196,3 +196,4 @@
 # 6.12 tran_fp_v2's node (the Goodix HAL opens it since the /dev/goodix_fp rename, extract-files.py)
 /dev/tran_fp                                                                      u:object_r:fingerprint_device:s0
 /vendor/bin/fp_set_ic                                                             u:object_r:fp_set_ic_exec:s0
+/vendor/bin/crash_record_release                                                  u:object_r:crash_record_release_exec:s0

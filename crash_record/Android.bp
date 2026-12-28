@@ -1,0 +1,9 @@
+// crash_record_release: frees expdb after a saved kernel crash was read, so that LK can save the next one
+// (crash_record_release.c says why). Started by rootdir/etc/init/hw/init.rs4-612.rc on every completed boot.
+cc_binary {
+    name: "crash_record_release",
+    vendor: true,
+    srcs: ["crash_record_release.c"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror"],
+}

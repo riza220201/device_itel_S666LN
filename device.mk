@@ -202,6 +202,10 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 PRODUCT_PACKAGES += \
     fp_set_ic
 
+# crash_record_release: lets LK save the next kernel crash once the last one was read (crash_record/).
+PRODUCT_PACKAGES += \
+    crash_record_release
+
 # Arm gralloc capability tables for HOT 60's AIDL allocator (it aborts without them: "Unable to
 # retrieve GPU capabilities"). gpu/dpu/cam.xml are HOT 60's with compressed YUV
 # (AFBC_YUV, AFBC_FORMAT_Y210) forbidden: with it, c2.mtk.avc.encoder records stripes. RGB stays compressed (AFBC), i.e.
