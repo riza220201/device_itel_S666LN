@@ -40,49 +40,33 @@ Device tree for the **itel RS4** (`S666LN`) — MediaTek MT6789 / Helio G99.
 
 Independently authored, Apache-2.0. This is not a fork.
 
-This is the **`lineage-23.2`** branch: LineageOS 23.2 (Android 16), built and
-tested as **AICP w16.2**. The Android 13 tree (LineageOS 20, tested with crDroid
-13.0) lives on `lineage-20.0`.
+This is the **`cnb`** branch (Synkaeon). The Android 16 tree lives on `lineage-23.2`, the Android 13
+tree on `lineage-20.0`.
 
-## Branch `seventeen`: Android 17 (PixelOS) on a 6.12 LTS kernel
+## Branch `cnb`: Synkaeon (Android 17 QPR2) on a 6.12 LTS kernel
 
-This branch moves the RS4 to **android16-6.12-lts** (`6.12.119`, KMI generation 7). Kernel:
-[`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel) (`6.12.119-Ujang-X-Hinojoburi`,
-Kleaf + Neutron clang), imported into `device_itel_S666LN-kernel` branch `seventeen` together with
-188 first-stage (`vendor_boot`) and 97 `vendor_dlkm` modules (73 loaded at early-init via
-`modules.load`, the rest on vendor rc triggers) built from MediaTek's 6.12 source and Transsion/RS4
-driver sources — with the one exception of the RS4 5.10 `hi5022q` / `gc08a8` camera sensor drivers
-binary-grafted into the source-built `imgsensor_isp6s.ko`.
+This branch builds [Synkaeon](https://github.com/Synkaeon) (`cnb`, release `cp4a`, product `lineage_S666LN`). It starts from this
+repo's `seventeen` branch (PixelOS 17 QPR2, Build 19), which documents the hardware work: the 6.12 kernel package with its modules
+built from source, the HOT 60 Pro+ graphics and media set, Mesa, and the camera.
 
-The RS4's own 5.10-generation display, gralloc, Codec2 and PQ userspace cannot drive the
-6.12-generation drivers, so this branch takes the **Infinix HOT 60 Pro+ (X6886) Android 16**
-6.12-generation set for those, at the RS4's own service paths (`proprietary-files-hot60.txt`,
-pinned), plus the A175F 32-bit mapper closure, Mesa 27 (`mm/p0-27`, AIMapper) for GL and Vulkan,
-stock rev 28's `kpoc_charger` + `libshowlogo` in `system_ext` for power-off charging, and measured
-fixups of RS4 blobs (`extract-files.py`).
+Synkaeon's own repos are used as they are. What differs from `seventeen`:
+
+- product `lineage_S666LN` with `SYNK_BUILD_TYPE := Official`, itel's own identity and the stock fingerprint;
+- `SettingsOverlayS666LN`: the maintainer name in Settings;
+- the stock APN table installs under the ROM's module name `apns-conf.xml`, with `vendor/apn` left out of the Blueprint scan;
+- Mesa `4305b40a`;
+- no libgui hook for MediaTek's FPSGO (it would change `frameworks/native`): the module is loaded and stays idle.
 
 ```
-repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen-qpr2 --git-lfs
-# + the local manifest from github.com/riza220201/itel_rs4_PixelOS (branch seventeen of our repos)
+repo init -u https://github.com/Synkaeon/manifest -b cnb --git-lfs
+# + a local manifest with this repo, device_itel_S666LN-kernel, kernel_itel_S666LN, vendor_itel_S666LN (branch seventeen),
+#   and LineageOS' hardware/mediatek and device/mediatek/sepolicy_vndr (lineage-24.0)
 . build/envsetup.sh
-breakfast S666LN            # = lunch custom_S666LN-cp4a-userdebug (or -user for release signing)
-m pixelos
+lunch lineage_S666LN-cp4a-userdebug
+m synk
 ```
 
-Status (2026-12-25, Build 19): this branch builds **PixelOS 17 QPR2** (`seventeen-qpr2`, release `cp4a`) and runs on the phone with
-kernel 6.12.121 and 291 modules. New since the status below: Mesa `8793cf94`; our own camera app (`prebuilts/camera`, `com.riza.cam`,
-based on Open Camera 1.57, GPLv3) instead of Aperture; 50 MP photos with RAW still correct at 12 MP; itel's video stabiliser. In a
-first comparison in daylight 50 MP showed practically no more detail than 12 MP.
-
-Status (2026-12-02): **PixelOS 17 boots and runs on hardware** from this branch (`custom_S666LN-cp2a-user`,
-release-signed, Enforcing, AVB verification enabled with `verifiedbootstate=green` and
-`vendor_dlkm-verity`). Proven on the device on `6.12.119` LTS (`284` modules loaded at cold boot,
-`0` restarting services): display/120 Hz, Mesa 27 Panfrost GL/Vulkan, touch + double-tap-to-wake,
-LTE/calls/SMS, Bluetooth, GPS, stereo FourSemi FS1599 audio, rear `hi5022q` + front `gc08a8` cameras,
-torch, HW video decode/encode (AIDL Codec2), 20 sensors, 32 thermal zones + `thermal_core`, battery/charger,
-Goodix fingerprint, microSD, zram, and `reboot-mode` recovery/bootloader round-trips. Build 11
-packages the `wpa_supplicant` `setuid`/`setgid` SELinux capability fix (proven live on Build 10) and
-`kpoc_charger` in `system_ext` (built and artifact-verified; charger-mode runtime awaits hardware testing).
+An Official build also needs Synkaeon's signing keys at `vendor/synkaeon-priv/keys`.
 
 ## Device
 
@@ -121,7 +105,7 @@ extract-files.py, setup-makefiles.py   blob extraction (extract-utils, python)
 proprietary-files.txt                  stock rev 28 blobs
 proprietary-files-r54p1.txt            the Mali r54p1 set, hash-pinned (see "GPU")
 symlinks.mk   634 /vendor/lib*/foo.so -> mt6789/foo.so links, recreated from stock
-product_common.mk, aicp_S666LN.mk, lineage_S666LN.mk   one device, two ROM products
+product_common.mk, lineage_S666LN.mk   the device, and the ROM product
 ```
 
 The kernel image, dtb, dtbo and the vendor_dlkm/first-stage modules live in a

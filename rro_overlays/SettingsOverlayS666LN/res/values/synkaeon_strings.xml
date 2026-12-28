@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- About device screen, build maintainer -->
+    <string name="build_maintainer_summary" translatable="false">Ujang</string>
+    <!-- Empty: no donation link (the default is another maintainer's) -->
+    <string name="build_maintainer_donate_url" translatable="false"></string>
+</resources>

@@ -46,5 +46,8 @@ dontaudit init_insmod_sh proc_cmdline:file r_file_perms;
 dontaudit init_insmod_sh kernel:process setsched;
 dontaudit init_insmod_sh self:capability sys_nice;
 
+# New on Android 17 QPR2: 551 records per boot, and all modules load without it
+dontaudit init_insmod_sh system_bootstrap_lib_file:dir search;
+
 # seventeen (6.12): waitchr / modprobe_if_chr test for /dev/mtk_mdp before loading camera_dip_isp6s
 allow init_insmod_sh mtk_mdp_device:chr_file getattr;

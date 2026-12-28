@@ -1,5 +1,5 @@
-// Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the Mali kbase driver. Branch seventeen:
-// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at eea88333 (upstream main + our kbase / v9 work,
+// Mesa: OpenGL ES (gallium panfrost) and Vulkan (PanVK) on the Mali kbase driver. Branch cnb:
+// Mesa 27.0.0-devel, the mesa-mobile tree's mm/p0-27 at 4305b40a (upstream main + our kbase / v9 work,
 // Kraid off), with the AIMapper (stable-C IMapper 5) transport in u_gralloc, which the HOT 60 Pro+
 // 6.12 gralloc on this vendor needs. Built by mesa-mobile's tools/build.sh (VARIANT=system,
 // NDEBUG=true, OPT=1 LTO=full: full LTO + --lto-O3, AOSP clang 21, -mcpu=cortex-a55), one build per ABI;

@@ -6,7 +6,7 @@
 
 # The ROM-independent half of the S666LN product: heap, 64-bit, telephony, the
 # device itself, and the identity itel ships. INCLUDED (not inherited) by each
-# ROM's product file -- lineage_S666LN.mk, aicp_S666LN.mk -- which adds only the
+# ROM's product file -- lineage_S666LN.mk on this branch -- which adds only the
 # ROM's common makefile and PRODUCT_NAME. One file, so the products cannot drift.
 # Paths are spelled out: LOCAL_PATH is not something to rely on in an included
 # product makefile.
