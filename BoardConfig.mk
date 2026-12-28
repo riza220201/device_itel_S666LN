@@ -132,7 +132,7 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 # no module_layout symbol: kmi-gate.py resolves every import of every module
 # (6.12's long-name __version_ext_* records included) against vmlinux.symvers and
 # the other modules' exports, and checks each vermagic carries the imported kernel's
-# release (Android.mk reads it from prebuilt/IMPORTED; 6.12.121-* since 12-08).
+# release (Android.mk reads it from prebuilt/IMPORTED; 6.12.123-* since 12-29).
 KMI_VENDOR_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_dlkm
 KMI_RAMDISK_MODULES_DIR := $(TARGET_KERNEL_PACKAGE)/modules/vendor_boot
 

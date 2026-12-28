@@ -34,7 +34,7 @@ S666LN_KMI_STAMP := $(PRODUCT_OUT)/kmi_verified.stamp
 # would expand at rule-execution time to whatever was included last.
 S666LN_KMI_SCRIPT := $(LOCAL_PATH)/kmi-gate.py
 
-# Every vermagic must carry the imported kernel's release (e.g. "6.12.121-"), read from
+# Every vermagic must carry the imported kernel's release (e.g. "6.12.123-"), read from
 # the import record instead of a version written down here (a stale default would fail
 # every module of the next kernel, or pass the wrong ones).
 S666LN_KMI_RELEASE := $(shell sed -n 's/^kernel: *Linux version \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)-.*/\1-/p' $(S666LN_KERNEL_PREBUILT)/IMPORTED)
