@@ -40,12 +40,12 @@ Device tree for the **itel RS4** (`S666LN`) — MediaTek MT6789 / Helio G99.
 
 Independently authored, Apache-2.0. This is not a fork.
 
-This is the **`cnb`** branch (Synkaeon). The Android 16 tree lives on `lineage-23.2`, the Android 13
+This is the **`synkaeon-1.0`** branch, the default one (Synkaeon, Android 17). PixelOS 17 lives on `seventeen`, the Android 16 tree lives on `lineage-23.2`, the Android 13
 tree on `lineage-20.0`.
 
-## Branch `cnb`: Synkaeon (Android 17 QPR2) on a 6.12 LTS kernel
+## Branch `synkaeon-1.0`: Synkaeon 1.0 (Android 17 QPR2) on a 6.12 LTS kernel
 
-This branch builds [Synkaeon](https://github.com/Synkaeon) (`cnb`, release `cp4a`, product `lineage_S666LN`). It starts from this
+This branch builds [Synkaeon](https://github.com/Synkaeon) (its branch `cnb`, release `cp4a`, product `lineage_S666LN`). It starts from this
 repo's `seventeen` branch (PixelOS 17 QPR2, Build 19), which documents the hardware work: the 6.12 kernel package with its modules
 built from source, the HOT 60 Pro+ graphics and media set, Mesa, and the camera.
 
@@ -56,11 +56,12 @@ Synkaeon's own repos are used as they are. What differs from `seventeen`:
 - `SettingsOverlayS666LN`: the maintainer name in Settings;
 - the stock APN table installs under the ROM's module name `apns-conf.xml`, with `vendor/apn` left out of the Blueprint scan;
 - Mesa `4305b40a`;
+- LineageOS' charging control (stop charging at a chosen level) through `vendor.lineage.health`;
 - no libgui hook for MediaTek's FPSGO (it would change `frameworks/native`): the module is loaded and stays idle.
 
 ```
 repo init -u https://github.com/Synkaeon/manifest -b cnb --git-lfs
-# + a local manifest with this repo, device_itel_S666LN-kernel, kernel_itel_S666LN, vendor_itel_S666LN (branch seventeen),
+# + a local manifest with this repo, device_itel_S666LN-kernel and kernel_itel_S666LN (branch synkaeon-1.0), vendor_itel_S666LN (branch seventeen),
 #   and LineageOS' hardware/mediatek and device/mediatek/sepolicy_vndr (lineage-24.0)
 . build/envsetup.sh
 lunch lineage_S666LN-cp4a-user
@@ -84,6 +85,9 @@ The build itself uses the AOSP test keys. A release is signed afterwards with th
 
 ## Status, stated plainly rather than optimistically
 
+- **This branch (Synkaeon 1.0, Android 17 QPR2, 6.12.123 LTS):** runs on the phone since 2026-12-29. Calls, LTE, Wi-Fi, Bluetooth,
+  OTG, fingerprint, sensors, sound, vibration and both cameras (12 MP, RAW, 1080p video) were tried by hand; not proven here:
+  the 50 MP mode, NFC, and charging control with the 45 W charger.
 - **Branch `seventeen` (PixelOS 17, Android 17, 6.12.119 LTS):** booted and verified on hardware
   (see above). Items newly packaged in Build 11 (`kpoc_charger` power-off charging) are marked as
   built/artifact-verified until tested on hardware.
