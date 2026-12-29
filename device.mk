@@ -958,6 +958,16 @@ PRODUCT_PACKAGES += \
     android.hardware.health@2.1-impl \
     android.hardware.health@2.1-service
 
+# LineageOS "Charging control" (Settings > Battery): stop at a chosen level,
+# restart 10 % below it. The node takes and returns "<usb_unlimited> <stop>".
+# No bypass mode: with it the restart margin would be 1 %.
+PRODUCT_PACKAGES += \
+    vendor.lineage.health-service.default
+$(call soong_config_set,lineage_health,charging_control_charging_path,/proc/mtk_battery_cmd/current_cmd)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,0 0)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,0 1)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+
 # Memtrack. Nothing shipped this and its absence hangs the boot: system_server
 # reaches MemtrackProxyService, calls getService() on
 # android.hardware.memtrack.IMemtrack/default, and blocks there forever. The
